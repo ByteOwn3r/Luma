@@ -2,8 +2,6 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod app;
-mod editing;
-mod fuzzy;
 mod i18n;
 mod icon;
 mod icons;
@@ -19,6 +17,7 @@ mod vaults;
 mod background;
 
 use eframe::egui;
+pub use notes::{editing, fuzzy, palettes};
 
 fn main() -> eframe::Result {
     // Headless mode: the app launches it on close to push the changes.

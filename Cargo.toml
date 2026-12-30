@@ -6,11 +6,26 @@ license = "MIT"
 rust-version = "1.89"
 description = "Native Markdown note editor, Obsidian style, with git sync"
 
+[lib]
+crate-type = ["rlib", "staticlib"]
+
+[features]
+default = ["desktop"]
+mobile-git = ["dep:git2"]
+mobile-reader = ["dep:pulldown-cmark", "pulldown-cmark/html"]
+desktop = ["dep:eframe", "dep:pulldown-cmark", "dep:resvg", "dep:rfd"]
+
+[[bin]]
+name = "notes"
+path = "src/main.rs"
+required-features = ["desktop"]
+
 [dependencies]
-eframe = { version = "0.33", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
-pulldown-cmark = { version = "0.13", default-features = false }
-resvg = { version = "0.51.0", default-features = false }
-rfd = "0.17.2"
+git2 = { version = "0.20", optional = true, default-features = false, features = ["https", "vendored-openssl"] }
+eframe = { version = "0.33", optional = true, default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+pulldown-cmark = { version = "0.13", optional = true, default-features = false }
+resvg = { version = "0.51.0", optional = true, default-features = false }
+rfd = { version = "0.17.2", optional = true }
 
 [dev-dependencies]
 png = "0.18"

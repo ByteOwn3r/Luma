@@ -1,3 +1,38 @@
-/target
-*.swp
+# Rust and build output
+/target/
+build/
+DerivedData/
+.build/
+.swiftpm/
+
+# Xcode user state and local settings
+**/xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.xcsettings
+*.xcuserdatad/
+*.xcconfig.local
+*.xcconfig.personal
+
+# Local configuration and signing files
+.env
+.env.*
+!.env.example
+*.local
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+
+# macOS and editors
 .DS_Store
+.AppleDouble
+.LSOverride
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

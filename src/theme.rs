@@ -51,16 +51,43 @@ const fn c(v: u32) -> Color32 {
     Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)
 }
 
+const fn builtin(p: &crate::palettes::BuiltinPalette) -> Builtin {
+    Builtin {
+        id: p.id, name: p.name, dark: p.dark,
+        pal: Palette {
+            bg0_h: c(p.colors[0]),
+            bg0: c(p.colors[1]),
+            bg1: c(p.colors[2]),
+            bg2: c(p.colors[3]),
+            bg3: c(p.colors[4]),
+            bg4: c(p.colors[5]),
+            fg0: c(p.colors[6]),
+            fg1: c(p.colors[7]),
+            fg2: c(p.colors[8]),
+            fg3: c(p.colors[9]),
+            fg4: c(p.colors[10]),
+            gray: c(p.colors[11]),
+            red: c(p.colors[12]),
+            green: c(p.colors[13]),
+            yellow: c(p.colors[14]),
+            blue: c(p.colors[15]),
+            purple: c(p.colors[16]),
+            aqua: c(p.colors[17]),
+            orange: c(p.colors[18]),
+        },
+    }
+}
+
 const BUILTIN: &[Builtin] = &[
-    Builtin { id: "gruvbox-dark", name: "Gruvbox Dark", dark: true, pal: Palette { bg0_h: c(0x1d2021), bg0: c(0x282828), bg1: c(0x3c3836), bg2: c(0x504945), bg3: c(0x665c54), bg4: c(0x7c6f64), fg0: c(0xfbf1c7), fg1: c(0xebdbb2), fg2: c(0xd5c4a1), fg3: c(0xbdae93), fg4: c(0xa89984), gray: c(0x928374), red: c(0xfb4934), green: c(0xb8bb26), yellow: c(0xfabd2f), blue: c(0x83a598), purple: c(0xd3869b), aqua: c(0x8ec07c), orange: c(0xfe8019) } },
-    Builtin { id: "gruvbox-light", name: "Gruvbox Light", dark: false, pal: Palette { bg0_h: c(0xf2e5bc), bg0: c(0xfbf1c7), bg1: c(0xebdbb2), bg2: c(0xd5c4a1), bg3: c(0xbdae93), bg4: c(0xa89984), fg0: c(0x282828), fg1: c(0x3c3836), fg2: c(0x504945), fg3: c(0x665c54), fg4: c(0x7c6f64), gray: c(0x928374), red: c(0x9d0006), green: c(0x79740e), yellow: c(0xb57614), blue: c(0x076678), purple: c(0x8f3f71), aqua: c(0x427b58), orange: c(0xaf3a03) } },
-    Builtin { id: "nord", name: "Nord", dark: true, pal: Palette { bg0_h: c(0x272c36), bg0: c(0x2e3440), bg1: c(0x3b4252), bg2: c(0x434c5e), bg3: c(0x4c566a), bg4: c(0x616e88), fg0: c(0xeceff4), fg1: c(0xe5e9f0), fg2: c(0xd8dee9), fg3: c(0xc2c9d6), fg4: c(0xa3adbf), gray: c(0x7b869c), red: c(0xbf616a), green: c(0xa3be8c), yellow: c(0xebcb8b), blue: c(0x81a1c1), purple: c(0xb48ead), aqua: c(0x8fbcbb), orange: c(0xd08770) } },
-    Builtin { id: "catppuccin-mocha", name: "Catppuccin Mocha", dark: true, pal: Palette { bg0_h: c(0x181825), bg0: c(0x1e1e2e), bg1: c(0x313244), bg2: c(0x45475a), bg3: c(0x585b70), bg4: c(0x6c7086), fg0: c(0xf5f7ff), fg1: c(0xcdd6f4), fg2: c(0xbac2de), fg3: c(0xa6adc8), fg4: c(0x9399b2), gray: c(0x7f849c), red: c(0xf38ba8), green: c(0xa6e3a1), yellow: c(0xf9e2af), blue: c(0x89b4fa), purple: c(0xcba6f7), aqua: c(0x94e2d5), orange: c(0xfab387) } },
-    Builtin { id: "tokyo-night", name: "Tokyo Night", dark: true, pal: Palette { bg0_h: c(0x16161e), bg0: c(0x1a1b26), bg1: c(0x24283b), bg2: c(0x2f3549), bg3: c(0x414868), bg4: c(0x565f89), fg0: c(0xe0e6ff), fg1: c(0xc0caf5), fg2: c(0xa9b1d6), fg3: c(0x9aa5ce), fg4: c(0x787c99), gray: c(0x636a8c), red: c(0xf7768e), green: c(0x9ece6a), yellow: c(0xe0af68), blue: c(0x7aa2f7), purple: c(0xbb9af7), aqua: c(0x73daca), orange: c(0xff9e64) } },
-    Builtin { id: "one-dark-pro", name: "One Dark Pro", dark: true, pal: Palette { bg0_h: c(0x21252b), bg0: c(0x282c34), bg1: c(0x2c313a), bg2: c(0x3e4451), bg3: c(0x4b5263), bg4: c(0x5c6370), fg0: c(0xffffff), fg1: c(0xabb2bf), fg2: c(0x9da5b4), fg3: c(0x8b929e), fg4: c(0x7f848e), gray: c(0x5c6370), red: c(0xe06c75), green: c(0x98c379), yellow: c(0xe5c07b), blue: c(0x61afef), purple: c(0xc678dd), aqua: c(0x56b6c2), orange: c(0xd19a66) } },
-    Builtin { id: "dracula", name: "Dracula Official", dark: true, pal: Palette { bg0_h: c(0x21222c), bg0: c(0x282a36), bg1: c(0x343746), bg2: c(0x44475a), bg3: c(0x565a70), bg4: c(0x6272a4), fg0: c(0xffffff), fg1: c(0xf8f8f2), fg2: c(0xe2e2dc), fg3: c(0xc0c3d6), fg4: c(0x9ea3c0), gray: c(0x6272a4), red: c(0xff5555), green: c(0x50fa7b), yellow: c(0xf1fa8c), blue: c(0x8be9fd), purple: c(0xbd93f9), aqua: c(0x8be9fd), orange: c(0xffb86c) } },
-    Builtin { id: "github-dark", name: "GitHub Dark", dark: true, pal: Palette { bg0_h: c(0x010409), bg0: c(0x0d1117), bg1: c(0x161b22), bg2: c(0x21262d), bg3: c(0x30363d), bg4: c(0x6e7681), fg0: c(0xf0f6fc), fg1: c(0xe6edf3), fg2: c(0xc9d1d9), fg3: c(0xb1bac4), fg4: c(0x8b949e), gray: c(0x6e7681), red: c(0xff7b72), green: c(0x7ee787), yellow: c(0xd29922), blue: c(0x58a6ff), purple: c(0xd2a8ff), aqua: c(0x76e3ea), orange: c(0xffa657) } },
-    Builtin { id: "github-light", name: "GitHub Light", dark: false, pal: Palette { bg0_h: c(0xf6f8fa), bg0: c(0xffffff), bg1: c(0xeaeef2), bg2: c(0xd8dee4), bg3: c(0xd0d7de), bg4: c(0x8c959f), fg0: c(0x010409), fg1: c(0x1f2328), fg2: c(0x32383f), fg3: c(0x424a53), fg4: c(0x59636e), gray: c(0x6e7781), red: c(0xcf222e), green: c(0x116329), yellow: c(0x9a6700), blue: c(0x0969da), purple: c(0x8250df), aqua: c(0x1b7c83), orange: c(0xbc4c00) } },
+    builtin(&crate::palettes::BUILTINS[0]),
+    builtin(&crate::palettes::BUILTINS[1]),
+    builtin(&crate::palettes::BUILTINS[2]),
+    builtin(&crate::palettes::BUILTINS[3]),
+    builtin(&crate::palettes::BUILTINS[4]),
+    builtin(&crate::palettes::BUILTINS[5]),
+    builtin(&crate::palettes::BUILTINS[6]),
+    builtin(&crate::palettes::BUILTINS[7]),
+    builtin(&crate::palettes::BUILTINS[8]),
 ];
 
 static ACTIVE: RwLock<(String, Palette)> = RwLock::new((String::new(), BUILTIN[0].pal));
