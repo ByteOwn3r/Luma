@@ -142,7 +142,7 @@ pub fn layout(text: &str, wrap_width: f32) -> LayoutJob {
                     if let Some((ts, te, done)) = p.task {
                         emit(&mut job, &line[cursor..ts], &st);
                         let c = if done { green() } else { yellow() };
-                        emit(&mut job, &line[ts..te], &Style { mono: true, size: MONO, ..st }.with_color(c));
+                        emit(&mut job, &line[ts..te], &Style { mono: true, size: BODY, ..st }.with_color(c));
                         cursor = te;
                         if done {
                             st.color = gray();

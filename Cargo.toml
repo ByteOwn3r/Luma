@@ -7,6 +7,7 @@ rust-version = "1.89"
 description = "Native Markdown note editor, Obsidian style, with git sync"
 
 [dependencies]
+arboard = { version = "3.7", default-features = false }
 eframe = { version = "0.33", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
 pulldown-cmark = { version = "0.13", default-features = false }
 resvg = { version = "0.51.0", default-features = false }

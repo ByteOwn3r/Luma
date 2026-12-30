@@ -91,6 +91,7 @@ impl App {
                 }
                 // tabs across the top: icon over label
                 let tabs = [
+                    (SettingsTab::Editor, Icon::Pencil, tr("Editor")),
                     (SettingsTab::Theme, Icon::Brush, tr("Tema")),
                     (SettingsTab::Vaults, Icon::Safe, "Vaults"),
                     (SettingsTab::Language, Icon::Flag, tr("Idioma")),
@@ -124,6 +125,18 @@ impl App {
                     ui.vertical(|ui| {
                         ui.set_width(580.0);
                         match st.tab {
+                            SettingsTab::Editor => {
+                                heading(ui, tr("Editor"));
+                                ui.set_min_height(LIST_H);
+                                let mut reader = self.open_reader;
+                                if ui.checkbox(&mut reader, tr("Abrir notas en modo lector")).changed() {
+                                    acts.push(Act::SetOpenReader(reader));
+                                }
+                                let mut hide = self.hide_counts;
+                                if ui.checkbox(&mut hide, tr("Ocultar contador de palabras y caracteres")).changed() {
+                                    acts.push(Act::SetHideCounts(hide));
+                                }
+                            }
                             SettingsTab::Theme => self.tab_theme(ui, acts),
                             SettingsTab::Vaults => self.tab_vaults(ui, acts),
                             SettingsTab::Language => tab_language(ui, acts),

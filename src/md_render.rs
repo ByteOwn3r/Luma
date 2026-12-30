@@ -450,7 +450,9 @@ fn list_ui(ui: &mut Ui, ordered: Option<u64>, items: &[Item], cx: &mut Cx) {
             let p = ui.painter();
             match it.task {
                 Some((done, _)) => {
-                    let b = egui::Rect::from_center_size(egui::pos2(rect.right() - 9.0, rect.center().y), egui::vec2(15.0, 15.0));
+                    // Align with the visible first-line glyphs, above the line box center.
+                    let center = egui::pos2(rect.right() - 9.0, rect.top() + line_h * 0.5 - BODY * 0.18 - 1.0);
+                    let b = egui::Rect::from_center_size(center, egui::vec2(15.0, 15.0));
                     if done {
                         p.rect_filled(b, 4.0, green());
                         let s = Stroke::new(1.8, bg0_h());

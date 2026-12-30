@@ -294,6 +294,7 @@ impl App {
             }
         }
         self.expanded = self.expanded.iter().map(|p| moved(p).unwrap_or_else(|| p.clone())).collect();
+        self.move_pins(old, new);
         self.marks.rename(&self.vault.rel_path(old), &self.vault.rel_path(new));
         self.vault.rescan();
         self.unsynced = true;

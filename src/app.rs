@@ -146,6 +146,7 @@ enum SettingsTab {
     Vaults,
     Language,
     Icons,
+    Editor,
 }
 
 struct ThemeForm {
@@ -249,6 +250,9 @@ enum Panel {
 }
 
 enum Act {
+    SetOpenReader(bool),
+    SetHideCounts(bool),
+    TogglePin(PathBuf),
     Open(PathBuf),
     OpenWiki(String),
     OpenUrl(String),
@@ -353,6 +357,9 @@ pub struct App {
     /// `Some(form)` while settings are open.
     settings: Option<Settings>,
     themes: Vec<theme::ThemeDef>,
+    pinned: HashSet<PathBuf>,
+    open_reader: bool,
+    hide_counts: bool,
     marks: Marks,
     default_mark: Mark,
     icon_cache: std::cell::RefCell<std::collections::HashMap<String, Option<egui::TextureHandle>>>,
@@ -426,6 +433,9 @@ impl App {
             state_dirty: false,
             settings: None,
             themes,
+            pinned: state.pinned.iter().map(PathBuf::from).collect(),
+            open_reader: state.open_reader,
+            hide_counts: state.hide_counts,
             marks: Marks::default(),
             default_mark: Mark {
                 icon: state.note_icon.clone().unwrap_or_default(),
@@ -498,7 +508,7 @@ impl App {
             Ok(text) => {
                 let id = self.next_id;
                 self.next_id += 1;
-                self.tabs.push(Tab::new(id, path.to_path_buf(), text, false));
+                self.tabs.push(Tab::new(id, path.to_path_buf(), text, self.open_reader));
                 self.active = self.tabs.len() - 1;
                 self.expand_to(path);
                 self.touch_recent(path);
@@ -636,6 +646,9 @@ impl App {
 
     fn persist_state(&mut self) {
         let st = State {
+            pinned: self.pinned.iter().map(|p| p.to_string_lossy().into_owned()).collect(),
+            open_reader: self.open_reader,
+            hide_counts: self.hide_counts,
             theme: Some(theme::current_id()),
             repo: None,
             vault: Some(self.current.name.clone()),
@@ -662,6 +675,9 @@ impl App {
             p.read_keys(ctx);
         }
         ctx.input_mut(|i| {
+            for (index, key) in [Key::Num1, Key::Num2, Key::Num3, Key::Num4, Key::Num5, Key::Num6, Key::Num7, Key::Num8, Key::Num9].into_iter().enumerate() {
+                if i.consume_key(cmd, key) { acts.push(Act::Activate(index)); }
+            }
             if i.consume_key(cmd, Key::P) {
                 acts.push(Act::OpenPalette);
             }
@@ -998,6 +1014,12 @@ impl App {
                     }
                 }
             }
+            Act::SetOpenReader(v) => { self.open_reader = v; self.state_dirty = true; }
+            Act::SetHideCounts(v) => { self.hide_counts = v; self.state_dirty = true; }
+            Act::TogglePin(p) => {
+                if !self.pinned.remove(&p) { self.pinned.insert(p); }
+                self.state_dirty = true;
+            }
             Act::OpenUrl(u) => open_url(&u),
             Act::NewNote(dir) => self.new_note(dir),
             Act::CloseTab(i) => self.close_tab(i),
@@ -1059,6 +1081,7 @@ impl App {
                 let removed = if p.is_dir() { std::fs::remove_dir_all(&p) } else { std::fs::remove_file(&p) };
                 match removed {
                     Ok(()) => {
+                        self.pinned.retain(|x| !x.starts_with(&p));
                         self.marks.remove(&self.vault.rel_path(&p));
                         self.vault.rescan();
                         self.unsynced = true;
@@ -1071,6 +1094,15 @@ impl App {
             Act::SyncNow => self.push_now(),
             Act::Rename(id, name) => self.rename(id, &name),
         }
+    }
+
+    fn move_pins(&mut self, old: &Path, new: &Path) {
+        let moved: Vec<_> = self.pinned.iter().filter(|p| p.starts_with(old)).cloned().collect();
+        for p in moved {
+            self.pinned.remove(&p);
+            if let Ok(suffix) = p.strip_prefix(old) { self.pinned.insert(new.join(suffix)); }
+        }
+        self.state_dirty = true;
     }
 
     fn rename(&mut self, id: u64, name: &str) {
@@ -1095,6 +1127,7 @@ impl App {
         self.save_tab_at(i);
         match std::fs::rename(&old, &new) {
             Ok(()) => {
+                self.move_pins(&old, &new);
                 self.marks.rename(&self.vault.rel_path(&old), &self.vault.rel_path(&new));
                 self.tabs[i].path = new.clone();
                 self.tabs[i].title = clean;
@@ -1378,10 +1411,10 @@ impl App {
 
     fn ui_status(&mut self, ctx: &Context, acts: &mut Vec<Act>) {
         let status = self.git.status();
-        let counts = self
+        let counts = if self.hide_counts { None } else { self
             .tabs
             .get(self.active)
-            .map(|t| trf("{} palabras   {} caracteres", &[&t.words, &t.chars]));
+            .map(|t| trf("{} palabras   {} caracteres", &[&t.words, &t.chars])) };
         egui::TopBottomPanel::bottom("status")
             .exact_height(26.0)
             .frame(Frame::new().fill(bg0_h()).inner_margin(Margin::symmetric(12, 0)))
@@ -1564,7 +1597,9 @@ impl App {
     }
 
     fn tree_ui(&self, ui: &mut Ui, nodes: &[Node], depth: usize, acts: &mut Vec<Act>) {
-        for n in nodes {
+        let mut ordered: Vec<_> = nodes.iter().collect();
+        ordered.sort_by_key(|n| !self.pinned.contains(&n.path));
+        for n in ordered {
             let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), ROW_H), Sense::click_and_drag());
             resp.dnd_set_drag_payload(n.path.clone());
             let target = if n.dir { Some(n.path.as_path()) } else { n.path.parent() };
@@ -1616,6 +1651,9 @@ impl App {
                 FontId::proportional(13.5),
                 color,
             );
+            if self.pinned.contains(&n.path) {
+                icons::paint(&p, Rect::from_center_size(pos2(rect.right() - 13.0, rect.center().y), vec2(12.0, 12.0)), Icon::Pin, fg4());
+            }
             if resp.clicked() {
                 if n.dir {
                     acts.push(Act::ToggleFolder(n.path.clone()));
@@ -1642,6 +1680,9 @@ impl App {
                     item(ui, Icon::Pencil, tr("Renombrar…"), Act::RenameFolder(path.clone()));
                 } else {
                     item(ui, Icon::Open, tr("Abrir"), Act::Open(path.clone()));
+                }
+                if !n.dir {
+                    item(ui, Icon::Pin, if self.pinned.contains(&path) { tr("Desfijar nota") } else { tr("Fijar nota") }, Act::TogglePin(path.clone()));
                 }
                 item(ui, Icon::Brush, tr("Icono y color…"), Act::PickIcon(path.clone()));
                 ui.separator();
@@ -1941,7 +1982,8 @@ impl App {
                                 ui.fonts_mut(|f| f.layout_job(job))
                             };
                             let min_h = (viewport.height() - 150.0).max(260.0);
-                            let out = egui::TextEdit::multiline(&mut tab.text)
+                            let before = TextEditState::load(ctx, eid).and_then(|s| s.cursor.char_range());
+                            let mut out = egui::TextEdit::multiline(&mut tab.text)
                                 .id(eid)
                                 .frame(false)
                                 .margin(Margin::ZERO)
@@ -1950,6 +1992,47 @@ impl App {
                                 .min_size(vec2(col_w, min_h))
                                 .layouter(&mut layouter)
                                 .show(ui);
+                            // egui moves the cursor on right click too: inside the selection, keep it
+                            let right_click = out.response.contains_pointer()
+                                && ui.input(|i| i.pointer.secondary_down() || i.pointer.secondary_released());
+                            if let Some(old) = before.filter(|r| right_click && !r.is_empty()) {
+                                let [a, b] = old.sorted_cursors();
+                                if out.cursor_range.is_some_and(|r| (a.index..=b.index).contains(&r.primary.index)) {
+                                    out.state.cursor.set_char_range(Some(old));
+                                    out.state.clone().store(ctx, eid);
+                                    ctx.request_repaint();
+                                }
+                            }
+                            let has_selection = out.state.cursor.char_range().is_some_and(|r| !r.is_empty());
+                            let mut action = None;
+                            out.response.context_menu(|ui| action = bubble::editor_menu(ui, has_selection));
+                            if let Some(action) = action {
+                                ctx.memory_mut(|m| m.request_focus(eid));
+                                if let Some(mut st) = TextEditState::load(ctx, eid) {
+                                    if let Some(range) = st.cursor.char_range() {
+                                        let [a, b] = range.sorted_cursors();
+                                        let (a, b) = (a.index, b.index);
+                                        let edit = match action {
+                                            bubble::EditorAction::Format(marker) => Some(editing::wrap_selection(&tab.text, a, b, marker)),
+                                            bubble::EditorAction::Copy => {
+                                                let selected: String = tab.text.chars().skip(a).take(b - a).collect();
+                                                if !selected.is_empty() { ctx.copy_text(selected); }
+                                                None
+                                            }
+                                            bubble::EditorAction::Paste => arboard::Clipboard::new().and_then(|mut c| c.get_text()).ok().map(|text| {
+                                                let cursor = a + text.chars().count();
+                                                editing::Edit { from: a, to: b, with: text, sel: (cursor, cursor) }
+                                            }),
+                                        };
+                                        if let Some(edit) = edit {
+                                            editing::apply(&mut tab.text, &edit);
+                                            st.cursor.set_char_range(Some(CCursorRange::two(CCursor::new(edit.sel.0), CCursor::new(edit.sel.1))));
+                                            st.store(ctx, eid);
+                                            changed = true;
+                                        }
+                                    }
+                                }
+                            }
                             if out.response.changed() {
                                 changed = true;
                                 typed_now = ui.input(|i| {

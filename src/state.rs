@@ -5,6 +5,9 @@ use std::path::PathBuf;
 
 #[derive(Default, Clone)]
 pub struct State {
+    pub pinned: Vec<String>,
+    pub open_reader: bool,
+    pub hide_counts: bool,
     pub theme: Option<String>,
     pub repo: Option<String>,
     pub vault: Option<String>,
@@ -37,6 +40,9 @@ impl State {
         for line in text.lines() {
             let Some((k, v)) = line.split_once('=') else { continue };
             match k {
+                "pin" => st.pinned.push(v.to_owned()),
+                "open_reader" => st.open_reader = v == "1",
+                "hide_counts" => st.hide_counts = v == "1",
                 "cmd" => st.commands.push(v.to_owned()),
                 "note_icon" => st.note_icon = Some(v.to_owned()),
                 "note_color" => st.note_color = Some(v.to_owned()),
@@ -74,6 +80,8 @@ impl State {
             let _ = std::fs::create_dir_all(dir);
         }
         let mut out = String::new();
+        for p in &self.pinned { out.push_str(&format!("pin={p}\n")); }
+        out.push_str(&format!("open_reader={}\nhide_counts={}\n", self.open_reader as u8, self.hide_counts as u8));
         if let Some(t) = &self.theme {
             out.push_str(&format!("theme={t}\n"));
         }

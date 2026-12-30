@@ -1,3 +1,6 @@
 /target
 *.swp
 .DS_Store
+
+# Local Xcode developer tools state
+/ios/com.apple.DeveloperTools/

@@ -51,6 +51,92 @@ pub(super) fn menu_item(ui: &mut Ui, icon: Icon, label: &str, danger: bool) -> b
     resp.clicked()
 }
 
+const BOLD: &str = include_str!("../assets/ui/bold.svg");
+const ITALIC: &str = include_str!("../assets/ui/italic.svg");
+const CODE: &str = include_str!("../assets/ui/code.svg");
+const STRIKE: &str = include_str!("../assets/ui/strike.svg");
+const COPY: &str = include_str!("../assets/ui/copy.svg");
+const PASTE: &str = include_str!("../assets/ui/paste.svg");
+
+pub(super) enum EditorAction {
+    Format(&'static str),
+    Copy,
+    Paste,
+}
+
+/// Paints one of the menu's SVG files tinted with `color`; rendered once, then cached.
+fn svg(ui: &Ui, name: &'static str, source: &str, center: egui::Pos2, color: Color32) {
+    let id = Id::new(("menu_svg", name));
+    let cached: Option<egui::TextureHandle> = ui.data(|d| d.get_temp(id));
+    let texture = cached.or_else(|| {
+        let image = marks::rasterize(source, 48)?;
+        let texture = ui.ctx().load_texture(name, image, egui::TextureOptions::LINEAR);
+        ui.data_mut(|d| d.insert_temp(id, texture.clone()));
+        Some(texture)
+    });
+    if let Some(t) = texture {
+        let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+        ui.painter().image(t.id(), Rect::from_center_size(center, vec2(16.0, 16.0)), uv, color);
+    }
+}
+
+/// The editor's right-click menu: a row of format buttons, then copy and paste.
+pub(super) fn editor_menu(ui: &mut Ui, has_selection: bool) -> Option<EditorAction> {
+    const WIDTH: f32 = 200.0;
+    ui.set_width(WIDTH);
+    ui.spacing_mut().item_spacing = vec2(0.0, 2.0);
+    let mut action = None;
+
+    ui.horizontal(|ui| {
+        for (name, source, help, marker) in [
+            ("bold", BOLD, tr("Negrita"), "**"),
+            ("italic", ITALIC, tr("Cursiva"), "*"),
+            ("code", CODE, tr("Código"), "`"),
+            ("strike", STRIKE, tr("Tachado"), "~~"),
+        ] {
+            let (rect, resp) = ui.allocate_exact_size(vec2(WIDTH / 4.0, 32.0), Sense::click());
+            if resp.hovered() {
+                ui.painter().rect_filled(rect.shrink2(vec2(2.0, 0.0)), 6.0, bg1());
+                ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+            }
+            svg(ui, name, source, rect.center(), if resp.hovered() { fg0() } else { fg2() });
+            if resp.on_hover_text(help).clicked() {
+                action = Some(EditorAction::Format(marker));
+            }
+        }
+    });
+    ui.add_space(2.0);
+    ui.separator();
+    ui.add_space(2.0);
+
+    let cmd = if cfg!(target_os = "macos") { "⌘" } else { "Ctrl+" };
+    for (name, source, label, key, enabled, act) in [
+        ("copy", COPY, tr("Copiar"), "C", has_selection, EditorAction::Copy),
+        ("paste", PASTE, tr("Pegar"), "V", true, EditorAction::Paste),
+    ] {
+        let sense = if enabled { Sense::click() } else { Sense::hover() };
+        let (rect, resp) = ui.allocate_exact_size(vec2(WIDTH, 30.0), sense);
+        if enabled && resp.hovered() {
+            ui.painter().rect_filled(rect, 6.0, bg1());
+            ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
+        }
+        let (text, dim) = if enabled { (fg1(), fg3()) } else { (bg3(), bg3()) };
+        svg(ui, name, source, pos2(rect.left() + 17.0, rect.center().y), dim);
+        let at = pos2(rect.left() + 34.0, rect.center().y);
+        ui.painter().text(at, Align2::LEFT_CENTER, label, FontId::proportional(13.5), text);
+        let at = pos2(rect.right() - 10.0, rect.center().y);
+        ui.painter().text(at, Align2::RIGHT_CENTER, format!("{cmd}{key}"), FontId::proportional(12.0), dim);
+        if resp.clicked() {
+            action = Some(act);
+        }
+    }
+
+    if action.is_some() {
+        ui.close();
+    }
+    action
+}
+
 /// Round colour swatch that opens a picker. Returns true when the colour changes.
 pub(super) fn color_circle(ui: &mut Ui, color: &mut Color32) -> bool {
     let (rect, resp) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::click());
@@ -91,9 +177,20 @@ fn picker(ui: &mut Ui, id: Id, color: &mut Color32) -> bool {
     gradient(ui, bar, 24, 1, |x, _| Hsva::new(x, 0.85, 0.95, 1.0).into());
     ui.painter().circle_stroke(pos2(bar.left() + hsva.h * size.x, bar.center().y), 6.0, Stroke::new(2.0, Color32::WHITE));
 
-    let changed = hsva != before;
-    if changed {
-        *color = hsva.into();
+    let mut changed = hsva != before;
+    if changed { *color = hsva.into(); }
+    let mut rgb = [color.r(), color.g(), color.b()];
+    let mut numeric = false;
+    ui.horizontal(|ui| {
+        for (i, label) in ["R", "G", "B"].into_iter().enumerate() {
+            ui.label(label);
+            numeric |= ui.add(egui::DragValue::new(&mut rgb[i]).range(0..=255)).changed();
+        }
+    });
+    if numeric {
+        *color = Color32::from_rgb(rgb[0], rgb[1], rgb[2]);
+        hsva = Hsva::from(*color);
+        changed = true;
     }
     ui.data_mut(|d| d.insert_temp(id, (*color, hsva)));
     changed
