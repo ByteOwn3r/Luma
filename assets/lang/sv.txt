@@ -1,0 +1,181 @@
+just nu
+för {} s sedan
+för {} min sedan
+för {} tim sedan
+Den senaste uppladdningen i bakgrunden misslyckades: {}
+Kunde inte öppna anteckningen: {}
+Kunde inte spara ”{}”: {}
+Kunde inte skapa anteckningen: {}
+En öppen anteckning försvann från disken och stängdes
+Välj mappen med dina anteckningar
+Välj var valvet ska sparas
+Ange ett namn som inte redan används
+Ogiltigt repo: använd user/repo eller en https- eller ssh-URL
+Välj mappen du vill öppna
+Den mappen tillhör redan ett annat valv
+Kunde inte skapa mappen: {}
+Mitt tema {}
+Ogiltig anteckningslänk
+Borttagen
+Kunde inte ta bort: {}
+Ogiltigt namn
+Det finns redan en anteckning med det namnet
+Kunde inte byta namn: {}
+Utan git
+Det här valvet använder inte git
+Inte synkroniserad
+Klicka för att synkronisera
+Pratar med git…
+Synkroniserad {}
+Konflikt i {} anteckning(ar): lös
+Ändrad på två ställen. Klicka för att välja
+Synkroniseringsfel
+Klicka för att försöka igen
+{} ord   {} tecken
+Lokal git uppdaterad
+Visa eller dölj sidofältet ({}\)
+Kommandopalett ({}P)
+Ny anteckning ({}N)
+Sök i anteckningar ({}⇧F)
+Inställningar ({},)
+Filer
+Sök
+Ny mapp
+Fäll ihop alla mappar
+Mappen har inga anteckningar än.
+Ny anteckning
+Hantera valv…
+Ny anteckning här
+Ny mapp här
+Byt namn…
+Ta bort mapp…
+Öppna
+Ta bort…
+Sök i anteckningar…
+Inga träffar
+Ingen anteckning är öppen
+Skapa en ny anteckning ({}N)
+Gå till en anteckning ({}O)
+Redigera ({}E)
+Läsvy ({}E)
+Rubrik
+Skriv namnet på en anteckning…
+Ingen anteckning matchar
+↑↓ navigera      ↵ öppna      esc stäng
+Ta bort ”{}”?
+Mappen och ALLT innehåll tas bort, även filer som inte är anteckningar. Det som inte finns i git går förlorat.
+Anteckningen tas bort från disken. Var den synkroniserad kan du återfå den från git-historiken.
+Ta bort
+Avbryt
+Sök i anteckningen…
+Det finns redan något med det namnet på målet
+Kunde inte flytta: {}
+Byt namn på mappen
+Namn
+OK
+Lös konflikter
+Anteckningarna har ändrats på två ställen. Rader som skiljer sig är färgade.
+Den här datorn
+Behåll min
+Behåll den från GitHub
+Båda
+Verkställ och ladda upp
+Senare
+(borttagen)
+Inställningar — Notas
+Tema
+Språk
+Radera
+Redigera
++ Skapa nytt tema
+utan git
+lokal git
+Koppla bort
+Tar inte bort filer
++ Skapa valv
+Öppna aktuell mapp
+Redigera valv
+Nytt valv
+Skapa nytt
+Öppna en Markdown-mapp
+Välj mapp…
+Ange anteckningsmapp…
+Ingen mapp vald
+Som standard i datamappen för Notas
+Om den inte är tom skapas en mapp med valvets namn inuti.
+Använd git (historik)
+Ladda upp till GitHub
+user/repo eller URL
+Spara
+Skapa
+Redigera tema
+Nytt tema
+Mörkt tema
+Bakgrund
+Sidofält
+Markering vid pekning
+Markering
+Text
+Dämpad text
+Rubrik 1
+Rubrik 2
+Rubrik 3
+Länkar
+Taggar
+Varning
+Arkiv
+Flikar
+Visa
+Alternativ
+Öppna anteckning…
+Byt namn på aktuell anteckning
+Ta bort aktuell anteckning…
+Stäng aktuell
+Nästa
+Föregående
+I anteckningen
+Tillbaka till redigering
+Läsvy
+I alla anteckningar
+Filutforskare
+Visa eller dölj sidofältet
+Synkronisera nu
+Byt till {}
+Skapa eller öppna…
+Hantera
+Visa mappen i systemet
+Skapa ett nytt…
+Öppna inställningar
+Inga träffar
+nyligen använd
+Synkroniserar…
+Uppdaterar…
+anteckningarna har ändrats igen; granska på nytt
+push misslyckades: {}
+Kunde inte klona: {}
+mappen är redan kopplad till {}; skapa ett annat valv
+förvaret saknar fjärr (git remote add origin …)
+pull misslyckades (konflikt eller offline): {}
+commit misslyckades (user.name / user.email?): {}
+kunde inte köra git ({}); är det installerat och i PATH?
+okänt fel
+tidsgränsen överskreds
+Namnlös
+Ikon och färg…
+Ikoner
+För nya anteckningar
+Färg
+Använd temats färg
+Ingen ikon
+Stäng
+Importera SVG-ikoner
+Importerade ikoner: {}
+Ogiltig SVG: {}
+Välkommen till Notas
+Välj hur du vill ha det. Allt kan ändras senare i Inställningar.
+Nästa
+Tillbaka
+Kom igång
+Hoppa över
+Dina anteckningar
+Visa välkomstskärmen

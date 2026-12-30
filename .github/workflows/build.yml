@@ -1,0 +1,32 @@
+# Builds the app for macOS, Windows and Linux on GitHub runners.
+# Run it by hand (Actions → build → Run workflow) and download the binary under "Artifacts".
+name: build
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            artifact: notes-macos
+            path: target/release/notes
+          - os: windows-latest
+            artifact: notes-windows
+            path: target/release/notes.exe
+          - os: ubuntu-latest
+            artifact: notes-linux
+            path: target/release/notes
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.path }}

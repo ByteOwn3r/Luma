@@ -1,0 +1,181 @@
+az önce
+{} sn önce
+{} dk önce
+{} sa önce
+Arka plandaki son gönderme başarısız oldu: {}
+Not açılamadı: {}
+“{}” kaydedilemedi: {}
+Not oluşturulamadı: {}
+Açık bir not diskten silindiği için kapatıldı
+Notlarının bulunduğu klasörü seç
+Kasanın nerede saklanacağını seç
+Kullanılmayan bir ad gir
+Geçersiz depo: user/repo ya da https/ssh adresi kullan
+Açmak istediğin klasörü seç
+Bu klasör zaten başka bir kasaya ait
+Klasör oluşturulamadı: {}
+Temam {}
+Geçersiz not bağlantısı
+Silindi
+Silinemedi: {}
+Geçersiz ad
+Bu adda bir not zaten var
+Yeniden adlandırılamadı: {}
+Git yok
+Bu kasa git kullanmıyor
+Eşitlenmedi
+Şimdi eşitlemek için tıkla
+Git ile iletişim kuruluyor…
+Eşitlendi {}
+{} notta çakışma: çöz
+İki yerde değiştirildi. Seçmek için tıkla
+Eşitleme hatası
+Yeniden denemek için tıkla
+{} sözcük   {} karakter
+Yerel git güncel
+Kenar çubuğunu göster veya gizle ({}\)
+Komut paleti ({}P)
+Yeni not ({}N)
+Notlarda ara ({}⇧F)
+Ayarlar ({},)
+Dosyalar
+Ara
+Yeni klasör
+Tüm klasörleri daralt
+Bu klasörde henüz not yok.
+Yeni not
+Kasaları yönet…
+Buraya yeni not
+Buraya yeni klasör
+Yeniden adlandır…
+Klasörü sil…
+Aç
+Sil…
+Notlarda ara…
+Sonuç yok
+Açık not yok
+Yeni not oluştur ({}N)
+Bir nota git ({}O)
+Düzenle ({}E)
+Okuma görünümü ({}E)
+Başlık
+Bir notun adını yaz…
+Eşleşen not yok
+↑↓ gezin      ↵ aç      esc kapat
+“{}” silinsin mi?
+Klasör ve TÜM içeriği silinecek, not olmayan dosyalar da. Git’te olmayan her şey kaybolur.
+Not diskten silinecek. Eşitlenmişse git geçmişinden geri alabilirsin.
+Sil
+İptal
+Notta ara…
+Hedefte bu adda bir öğe zaten var
+Taşınamadı: {}
+Klasörü yeniden adlandır
+Ad
+Tamam
+Çakışmaları çöz
+Bu notlar iki yerde değiştirildi. Farklı satırlar renklidir.
+Bu bilgisayar
+Benimkini tut
+GitHub’dakini tut
+İkisi de
+Uygula ve gönder
+Sonra
+(silinmiş)
+Ayarlar — Notas
+Tema
+Dil
+Sil
+Düzenle
++ Yeni tema oluştur
+git yok
+yerel git
+Kaldır
+Dosyaları silmez
++ Kasa oluştur
+Geçerli klasörü aç
+Kasayı düzenle
+Yeni kasa
+Yeni oluştur
+Markdown klasörü aç
+Klasör seç…
+Not klasörünü belirle…
+Klasör seçilmedi
+Varsayılan olarak Notas veri klasöründe
+Boş değilse içinde kasa adıyla bir klasör oluşturulur.
+Git kullan (geçmiş)
+GitHub’a gönder
+user/repo veya URL
+Kaydet
+Oluştur
+Temayı düzenle
+Yeni tema
+Koyu tema
+Arka plan
+Kenar çubuğu
+Vurgu
+Seçim
+Metin
+Soluk metin
+Başlık 1
+Başlık 2
+Başlık 3
+Bağlantılar
+Etiketler
+Tehlike
+Dosya
+Sekmeler
+Görünüm
+Tercihler
+Not aç…
+Geçerli notu yeniden adlandır
+Geçerli notu sil…
+Geçerli olanı kapat
+Sonraki
+Önceki
+Notta
+Düzenlemeye dön
+Okuma görünümü
+Tüm notlarda
+Dosya gezgini
+Kenar çubuğunu göster veya gizle
+Şimdi eşitle
+Şuna geç: {}
+Oluştur veya aç…
+Yönet
+Klasörü sistemde göster
+Yeni oluştur…
+Ayarları aç
+Sonuç yok
+son kullanılan
+Eşitleniyor…
+Güncelleniyor…
+notlar yine değişti; yeniden gözden geçir
+push başarısız: {}
+Klonlanamadı: {}
+klasör zaten {} ile bağlantılı; başka bir kasa oluştur
+deponun uzak adresi yok (git remote add origin …)
+pull başarısız (çakışma veya çevrimdışı): {}
+commit başarısız (user.name / user.email?): {}
+git çalıştırılamadı ({}); kurulu ve PATH içinde mi?
+bilinmeyen hata
+zaman aşımı
+Adsız
+Simge ve renk…
+Simgeler
+Yeni notlar için
+Renk
+Tema rengini kullan
+Simge yok
+Kapat
+SVG simgeleri içe aktar
+İçe aktarılan simgeler: {}
+Geçerli bir SVG değil: {}
+Notas’a hoş geldin
+Görünümü seç. Her şeyi sonra Ayarlar’dan değiştirebilirsin.
+İleri
+Geri
+Başla
+Atla
+Notların
+Karşılama ekranını göster

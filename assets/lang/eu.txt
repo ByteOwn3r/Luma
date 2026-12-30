@@ -1,0 +1,181 @@
+oraintxe
+duela {} s
+duela {} min
+duela {} h
+Atzeko planoko azken igoerak huts egin du: {}
+Ezin izan da oharra ireki: {}
+Ezin izan da «{}» gorde: {}
+Ezin izan da oharra sortu: {}
+Irekitako ohar bat diskotik desagertu da eta itxi egin da
+Aukeratu zure oharren karpeta
+Aukeratu non gorde vault-a
+Jarri errepikatuta ez dagoen izen bat
+Biltegi baliogabea: erabili erabiltzaile/biltegi edo https edo ssh URL bat
+Aukeratu ireki nahi duzun karpeta
+Karpeta hori beste vault batena da
+Ezin izan da karpeta sortu: {}
+Nire gaia {}
+Ohar-esteka baliogabea
+Ezabatuta
+Ezin izan da ezabatu: {}
+Izen baliogabea
+Badago izen hori duen ohar bat
+Ezin izan da izena aldatu: {}
+Git gabe
+Vault honek ez du git erabiltzen
+Sinkronizatu gabe
+Egin klik orain sinkronizatzeko
+Git-ekin hizketan…
+Sinkronizatuta {}
+Gatazka {} oharretan: konpondu
+Bi lekutan aldatu da. Egin klik aukeratzeko
+Sinkronizazio-errorea
+Egin klik berriro saiatzeko
+{} hitz   {} karaktere
+Git lokala egunean
+Erakutsi edo ezkutatu alboko panela ({}\)
+Komando-paleta ({}P)
+Ohar berria ({}N)
+Bilatu oharretan ({}⇧F)
+Ezarpenak ({},)
+Fitxategiak
+Bilatu
+Karpeta berria
+Tolestu karpeta guztiak
+Karpeta honek ez du oharrik oraindik.
+Ohar berria
+Kudeatu vault-ak…
+Ohar berria hemen
+Karpeta berria hemen
+Aldatu izena…
+Ezabatu karpeta…
+Ireki
+Ezabatu…
+Bilatu oharretan…
+Emaitzarik ez
+Ez dago oharrik irekita
+Sortu ohar berri bat ({}N)
+Joan ohar batera ({}O)
+Editatu ({}E)
+Irakurketa-ikuspegia ({}E)
+Izenburua
+Idatzi ohar baten izena…
+Ez dago bat datorren oharrik
+↑↓ nabigatzeko      ↵ irekitzeko      esc ixteko
+«{}» ezabatu?
+Karpeta eta bere eduki GUZTIA ezabatuko da, oharrak ez diren fitxategiak ere bai. Git-en ez dagoena galdu egingo da.
+Oharra diskotik ezabatuko da. Sinkronizatuta bazegoen, git historiatik berreskuratu ahal izango duzu.
+Ezabatu
+Utzi
+Bilatu oharrean…
+Badago zerbait izen horrekin helmugan
+Ezin izan da mugitu: {}
+Aldatu karpetaren izena
+Izena
+Ados
+Konpondu gatazkak
+Ohar hauek bi lekutan aldatu dira. Lerro desberdinak koloretan daude.
+Ordenagailu hau
+Nirea mantendu
+GitHub-ekoa mantendu
+Biak
+Aplikatu eta igo
+Geroago
+(ezabatuta)
+Ezarpenak — Notas
+Gaia
+Hizkuntza
+Ezabatu
+Editatu
++ Sortu gai berria
+git gabe
+git lokala
+Kendu
+Ez ditu fitxategiak ezabatzen
++ Sortu vault-a
+Ireki uneko karpeta
+Editatu vault-a
+Vault berria
+Sortu berria
+Ireki Markdown karpeta bat
+Aukeratu karpeta…
+Kokatu oharren karpeta…
+Ez da karpetarik aukeratu
+Lehenespenez, Notas datu-karpetaren barruan
+Hutsik ez badago, vault-aren izeneko karpeta bat sortuko da barruan.
+Erabili git (historia)
+Igo GitHub-era
+erabiltzaile/biltegi edo URL
+Gorde
+Sortu
+Editatu gaia
+Gai berria
+Gai iluna
+Atzealdea
+Alboko barra
+Nabarmentzea
+Hautapena
+Testua
+Testu leuna
+1. izenburua
+2. izenburua
+3. izenburua
+Estekak
+Etiketak
+Arriskua
+Fitxategia
+Fitxak
+Ikusi
+Hobespenak
+Ireki oharra…
+Aldatu uneko oharraren izena
+Ezabatu uneko oharra…
+Itxi unekoa
+Hurrengoa
+Aurrekoa
+Oharrean
+Itzuli editatzera
+Irakurketa-ikuspegia
+Ohar guztietan
+Fitxategi-arakatzailea
+Erakutsi edo ezkutatu alboko panela
+Sinkronizatu orain
+Aldatu hona: {}
+Sortu edo ireki…
+Kudeatu
+Erakutsi karpeta sisteman
+Sortu berri bat…
+Ireki ezarpenak
+Emaitzarik ez
+duela gutxi erabilia
+Sinkronizatzen…
+Eguneratzen…
+oharrak berriro aldatu dira; berrikusi berriro
+push-ak huts egin du: {}
+Ezin izan da klonatu: {}
+karpeta {} biltegira lotuta dago jada; sortu beste vault bat
+biltegiak ez du urruneko biltegirik (git remote add origin …)
+pull-ak huts egin du (gatazka edo konexiorik ez): {}
+commit-ak huts egin du (user.name / user.email?): {}
+ezin izan da git exekutatu ({}); instalatuta eta PATHean dago?
+errore ezezaguna
+itxaron-denbora agortu da
+Izenbururik gabe
+Ikonoa eta kolorea…
+Ikonoak
+Ohar berrietarako
+Kolorea
+Erabili gaiaren kolorea
+Ikonorik gabe
+Itxi
+Inportatu SVG ikonoak
+Inportatutako ikonoak: {}
+Ez da SVG baliozkoa: {}
+Ongi etorri Notas-era
+Aukeratu nola ikusi nahi duzun. Gero dena alda daiteke Ezarpenetan.
+Hurrengoa
+Atzera
+Hasi
+Saltatu
+Zure oharrak
+Ikusi ongietorria

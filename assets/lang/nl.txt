@@ -1,0 +1,181 @@
+zojuist
+{} s geleden
+{} min geleden
+{} u geleden
+De laatste upload op de achtergrond is mislukt: {}
+Kan de notitie niet openen: {}
+Kan ‘{}’ niet opslaan: {}
+Kan de notitie niet maken: {}
+Een geopende notitie is van schijf verdwenen en is gesloten
+Kies de map met je notities
+Kies waar je de vault bewaart
+Voer een naam in die nog niet bestaat
+Ongeldige repo: gebruik user/repo of een https- of ssh-URL
+Kies de map die je wilt openen
+Die map hoort al bij een andere vault
+Kan de map niet maken: {}
+Mijn thema {}
+Ongeldige notitielink
+Verwijderd
+Verwijderen mislukt: {}
+Ongeldige naam
+Er bestaat al een notitie met die naam
+Hernoemen mislukt: {}
+Geen git
+Deze vault gebruikt geen git
+Niet gesynchroniseerd
+Klik om nu te synchroniseren
+Bezig met git…
+Gesynchroniseerd {}
+Conflict in {} notitie(s): oplossen
+Op twee plekken gewijzigd. Klik om te kiezen
+Synchronisatiefout
+Klik om opnieuw te proberen
+{} woorden   {} tekens
+Lokale git bijgewerkt
+Zijbalk tonen of verbergen ({}\)
+Opdrachtenpalet ({}P)
+Nieuwe notitie ({}N)
+Notities doorzoeken ({}⇧F)
+Instellingen ({},)
+Bestanden
+Zoeken
+Nieuwe map
+Alle mappen inklappen
+Deze map heeft nog geen notities.
+Nieuwe notitie
+Vaults beheren…
+Nieuwe notitie hier
+Nieuwe map hier
+Hernoemen…
+Map verwijderen…
+Openen
+Verwijderen…
+Notities doorzoeken…
+Geen resultaten
+Geen notitie geopend
+Nieuwe notitie maken ({}N)
+Naar een notitie gaan ({}O)
+Bewerken ({}E)
+Leesweergave ({}E)
+Titel
+Typ de naam van een notitie…
+Geen passende notitie
+↑↓ navigeren      ↵ openen      esc sluiten
+‘{}’ verwijderen?
+De map en ALLE inhoud worden verwijderd, ook bestanden die geen notities zijn. Wat niet in git staat, gaat verloren.
+De notitie wordt van schijf verwijderd. Was hij gesynchroniseerd, dan kun je hem uit de git-geschiedenis herstellen.
+Verwijderen
+Annuleren
+Zoeken in notitie…
+Op de bestemming bestaat al iets met die naam
+Verplaatsen mislukt: {}
+Map hernoemen
+Naam
+OK
+Conflicten oplossen
+Deze notities zijn op twee plekken gewijzigd. Afwijkende regels zijn gekleurd.
+Deze computer
+De mijne houden
+Die van GitHub houden
+Beide
+Toepassen en uploaden
+Later
+(verwijderd)
+Instellingen — Notas
+Thema
+Taal
+Verwijderen
+Bewerken
++ Nieuw thema maken
+geen git
+lokale git
+Weghalen
+Verwijdert geen bestanden
++ Vault maken
+Huidige map openen
+Vault bewerken
+Nieuwe vault
+Nieuw maken
+Een Markdown-map openen
+Map kiezen…
+Notitiemap instellen…
+Geen map gekozen
+Standaard in de gegevensmap van Notas
+Is hij niet leeg, dan wordt erin een map met de vaultnaam gemaakt.
+Git gebruiken (geschiedenis)
+Naar GitHub uploaden
+user/repo of URL
+Opslaan
+Maken
+Thema bewerken
+Nieuw thema
+Donker thema
+Achtergrond
+Zijbalk
+Markering
+Selectie
+Tekst
+Gedempte tekst
+Kop 1
+Kop 2
+Kop 3
+Links
+Labels
+Gevaar
+Bestand
+Tabbladen
+Weergave
+Voorkeuren
+Notitie openen…
+Huidige notitie hernoemen
+Huidige notitie verwijderen…
+Huidige sluiten
+Volgende
+Vorige
+In de notitie
+Terug naar bewerken
+Leesweergave
+In alle notities
+Bestandsverkenner
+Zijbalk tonen of verbergen
+Nu synchroniseren
+Wisselen naar {}
+Maken of openen…
+Beheren
+Map in het systeem tonen
+Een nieuw maken…
+Instellingen openen
+Geen resultaten
+recent gebruikt
+Synchroniseren…
+Bijwerken…
+de notities zijn weer gewijzigd; controleer opnieuw
+push mislukt: {}
+Klonen mislukt: {}
+de map is al gekoppeld aan {}; maak een andere vault
+de repository heeft geen remote (git remote add origin …)
+pull mislukt (conflict of offline): {}
+commit mislukt (user.name / user.email?): {}
+kan git niet uitvoeren ({}); is het geïnstalleerd en in PATH?
+onbekende fout
+time-out
+Naamloos
+Pictogram en kleur…
+Pictogrammen
+Voor nieuwe notities
+Kleur
+Themakleur gebruiken
+Geen pictogram
+Sluiten
+SVG-pictogrammen importeren
+Geïmporteerde pictogrammen: {}
+Geen geldige SVG: {}
+Welkom bij Notas
+Kies hoe je het wilt zien. Alles is later te wijzigen in Instellingen.
+Volgende
+Terug
+Aan de slag
+Overslaan
+Je notities
+Welkomstscherm tonen

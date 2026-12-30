@@ -1,0 +1,181 @@
+agora mesmo
+há {} s
+há {} min
+há {} h
+O último envio em segundo plano falhou: {}
+Não foi possível abrir a nota: {}
+Não foi possível guardar «{}»: {}
+Não foi possível criar a nota: {}
+Uma nota aberta desapareceu do disco e foi fechada
+Escolhe a pasta com as tuas notas
+Escolhe onde guardar o vault
+Indica um nome que não esteja repetido
+Repo inválido: usa utilizador/repo ou um URL https ou ssh
+Escolhe a pasta que queres abrir
+Essa pasta já é de outro vault
+Não foi possível criar a pasta: {}
+O meu tema {}
+Ligação de nota inválida
+Eliminado
+Não foi possível eliminar: {}
+Nome inválido
+Já existe uma nota com esse nome
+Não foi possível mudar o nome: {}
+Sem git
+Este vault não usa git
+Por sincronizar
+Clica para sincronizar agora
+A falar com o git…
+Sincronizado {}
+Conflito em {} nota(s): resolver
+Alterada em dois sítios. Clica para escolher
+Erro de sincronização
+Clica para tentar de novo
+{} palavras   {} caracteres
+Git local em dia
+Mostrar ou ocultar o painel lateral ({}\)
+Paleta de comandos ({}P)
+Nova nota ({}N)
+Procurar nas notas ({}⇧F)
+Definições ({},)
+Ficheiros
+Procurar
+Nova pasta
+Recolher todas as pastas
+Esta pasta ainda não tem notas.
+Nova nota
+Gerir vaults…
+Nova nota aqui
+Nova pasta aqui
+Mudar o nome…
+Eliminar pasta…
+Abrir
+Eliminar…
+Procurar nas notas…
+Sem resultados
+Nenhuma nota aberta
+Criar uma nota ({}N)
+Ir para uma nota ({}O)
+Editar ({}E)
+Vista de leitura ({}E)
+Título
+Escreve o nome de uma nota…
+Nenhuma nota corresponde
+↑↓ para navegar      ↵ para abrir      esc para fechar
+Eliminar «{}»?
+A pasta e TODO o seu conteúdo serão eliminados, incluindo ficheiros que não são notas. O que não estiver no git perde-se.
+A nota será removida do disco. Se já estava sincronizada, podes recuperá-la no histórico do git.
+Eliminar
+Cancelar
+Procurar na nota…
+Já existe algo com esse nome no destino
+Não foi possível mover: {}
+Mudar o nome da pasta
+Nome
+OK
+Resolver conflitos
+Estas notas foram alteradas em dois sítios. As linhas diferentes aparecem a cores.
+Este computador
+Ficar com a minha
+Ficar com a do GitHub
+Ambas
+Aplicar e enviar
+Mais tarde
+(eliminada)
+Definições — Notas
+Tema
+Idioma
+Apagar
+Editar
++ Criar novo tema
+sem git
+git local
+Remover
+Não apaga os ficheiros
++ Criar vault
+Abrir a pasta atual
+Editar vault
+Novo vault
+Criar novo
+Abrir uma pasta com Markdown
+Escolher pasta…
+Definir a pasta das notas…
+Nenhuma pasta escolhida
+Por predefinição, na pasta de dados do Notas
+Se não estiver vazia, será criada lá dentro uma pasta com o nome do vault.
+Usar git (histórico)
+Enviar para o GitHub
+utilizador/repo ou URL
+Guardar
+Criar
+Editar tema
+Novo tema
+Tema escuro
+Fundo
+Barra lateral
+Realce
+Seleção
+Texto
+Texto suave
+Título 1
+Título 2
+Título 3
+Ligações
+Etiquetas
+Perigo
+Ficheiro
+Separadores
+Ver
+Preferências
+Abrir nota…
+Mudar o nome da nota atual
+Eliminar a nota atual…
+Fechar o atual
+Seguinte
+Anterior
+Na nota
+Voltar à edição
+Vista de leitura
+Em todas as notas
+Explorador de ficheiros
+Mostrar ou ocultar o painel lateral
+Sincronizar agora
+Mudar para {}
+Criar ou abrir…
+Gerir
+Mostrar a pasta no sistema
+Criar um novo…
+Abrir definições
+Sem resultados
+usado há pouco
+A sincronizar…
+A atualizar…
+as notas voltaram a mudar; revê outra vez
+o push falhou: {}
+Não foi possível clonar: {}
+a pasta já está ligada a {}; cria outro vault
+o repositório não tem remoto (git remote add origin …)
+o pull falhou (conflito ou sem ligação): {}
+o commit falhou (user.name / user.email?): {}
+não foi possível executar o git ({}); está instalado e no PATH?
+erro desconhecido
+tempo esgotado
+Sem título
+Ícone e cor…
+Ícones
+Para as notas novas
+Cor
+Usar a cor do tema
+Sem ícone
+Fechar
+Importar ícones SVG
+Ícones importados: {}
+Não é um SVG válido: {}
+Bem-vindo ao Notas
+Escolhe como o queres ver. Podes mudar tudo depois nas Definições.
+Seguinte
+Voltar
+Começar
+Saltar
+As tuas notas
+Ver as boas-vindas

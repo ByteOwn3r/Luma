@@ -1,0 +1,181 @@
+agora mesmo
+hai {} s
+hai {} min
+hai {} h
+Fallou a última subida en segundo plano: {}
+Non se puido abrir a nota: {}
+Non se puido gardar «{}»: {}
+Non se puido crear a nota: {}
+Unha nota aberta desapareceu do disco e pechouse
+Escolle o cartafol coas túas notas
+Escolle onde gardar o vault
+Pon un nome que non estea repetido
+Repo non válido: usa usuario/repo ou un URL https ou ssh
+Escolle o cartafol que queres abrir
+Ese cartafol xa é doutro vault
+Non se puido crear o cartafol: {}
+O meu tema {}
+Ligazón de nota non válida
+Eliminado
+Non se puido eliminar: {}
+Nome non válido
+Xa existe unha nota con ese nome
+Non se puido cambiar o nome: {}
+Sen git
+Este vault non usa git
+Sen sincronizar
+Preme para sincronizar agora
+Falando con git…
+Sincronizado {}
+Conflito en {} nota(s): resolver
+Cambiouse en dous sitios. Preme para escoller
+Erro de sincronización
+Preme para tentalo de novo
+{} palabras   {} caracteres
+Git local ao día
+Amosar ou agochar o panel lateral ({}\)
+Paleta de comandos ({}P)
+Nova nota ({}N)
+Buscar nas notas ({}⇧F)
+Axustes ({},)
+Ficheiros
+Buscar
+Novo cartafol
+Contraer todos os cartafoles
+Este cartafol aínda non ten notas.
+Nova nota
+Xestionar vaults…
+Nova nota aquí
+Novo cartafol aquí
+Cambiar o nome…
+Eliminar o cartafol…
+Abrir
+Eliminar…
+Buscar nas notas…
+Sen resultados
+Non hai ningunha nota aberta
+Crear unha nota nova ({}N)
+Ir a unha nota ({}O)
+Editar ({}E)
+Vista de lectura ({}E)
+Título
+Escribe o nome dunha nota…
+Ningunha nota coincide
+↑↓ para navegar      ↵ para abrir      esc para pechar
+Eliminar «{}»?
+Borrarase o cartafol con TODO o seu contido, tamén os ficheiros que non son notas. O que non estea en git pérdese.
+A nota borrarase do disco. Se xa estaba sincronizada, poderás recuperala desde o historial de git.
+Eliminar
+Cancelar
+Buscar na nota…
+Xa existe algo con ese nome no destino
+Non se puido mover: {}
+Cambiar o nome do cartafol
+Nome
+Aceptar
+Resolver conflitos
+Estas notas cambiáronse en dous sitios. As liñas distintas van en cor.
+Este equipo
+Quedar coa miña
+Quedar coa de GitHub
+As dúas
+Aplicar e subir
+Máis tarde
+(borrada)
+Axustes — Notas
+Tema
+Idioma
+Borrar
+Editar
++ Crear novo tema
+sen git
+git local
+Quitar
+Non borra os ficheiros
++ Crear vault
+Abrir o cartafol actual
+Editar vault
+Novo vault
+Crear novo
+Abrir un cartafol con Markdown
+Escoller cartafol…
+Situar o cartafol de notas…
+Ningún cartafol escollido
+Por defecto, dentro do cartafol de datos de Notas
+Se non está baleiro, crearase dentro un cartafol co nome do vault.
+Usar git (historial)
+Subir a GitHub
+usuario/repo ou URL
+Gardar
+Crear
+Editar tema
+Novo tema
+Tema escuro
+Fondo
+Barra lateral
+Realce
+Selección
+Texto
+Texto tenue
+Título 1
+Título 2
+Título 3
+Ligazóns
+Etiquetas
+Perigo
+Ficheiro
+Lapelas
+Ver
+Preferencias
+Abrir nota…
+Cambiar o nome da nota actual
+Eliminar a nota actual…
+Pechar a actual
+Seguinte
+Anterior
+Na nota
+Volver á edición
+Vista de lectura
+En todas as notas
+Explorador de ficheiros
+Amosar ou agochar o panel lateral
+Sincronizar agora
+Cambiar a {}
+Crear ou abrir…
+Xestionar
+Amosar o cartafol no sistema
+Crear un novo…
+Abrir axustes
+Sen resultados
+usado hai pouco
+Sincronizando…
+Actualizando…
+as notas volveron cambiar; revísao outra vez
+fallou o push: {}
+Non se puido clonar: {}
+o cartafol xa está ligado a {}; crea outro vault
+o repositorio non ten remoto (git remote add origin …)
+fallou o pull (conflito ou sen conexión): {}
+fallou o commit (user.name / user.email?): {}
+non se puido executar git ({}); está instalado e no PATH?
+erro descoñecido
+esgotouse o tempo de espera
+Sen título
+Icona e cor…
+Iconas
+Para as notas novas
+Cor
+Usar a cor do tema
+Sen icona
+Pechar
+Importar iconas SVG
+Iconas importadas: {}
+Non é un SVG válido: {}
+Benvido a Notas
+Escolle como a queres ver. Todo se pode cambiar logo en Axustes.
+Seguinte
+Atrás
+Comezar
+Omitir
+As túas notas
+Ver a benvida

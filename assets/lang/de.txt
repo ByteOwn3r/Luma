@@ -1,0 +1,181 @@
+gerade eben
+vor {} s
+vor {} min
+vor {} Std.
+Das letzte Hochladen im Hintergrund ist fehlgeschlagen: {}
+Notiz konnte nicht geöffnet werden: {}
+„{}“ konnte nicht gespeichert werden: {}
+Notiz konnte nicht erstellt werden: {}
+Eine offene Notiz ist von der Festplatte verschwunden und wurde geschlossen
+Wähle den Ordner mit deinen Notizen
+Wähle den Speicherort des Vaults
+Gib einen noch nicht vergebenen Namen ein
+Ungültiges Repo: nutze user/repo oder eine https- oder ssh-URL
+Wähle den zu öffnenden Ordner
+Dieser Ordner gehört schon zu einem anderen Vault
+Ordner konnte nicht erstellt werden: {}
+Mein Design {}
+Ungültiger Notizlink
+Gelöscht
+Löschen fehlgeschlagen: {}
+Ungültiger Name
+Eine Notiz mit diesem Namen existiert bereits
+Umbenennen fehlgeschlagen: {}
+Ohne Git
+Dieser Vault nutzt kein Git
+Nicht synchronisiert
+Zum Synchronisieren klicken
+Spreche mit Git…
+Synchronisiert {}
+Konflikt in {} Notiz(en): lösen
+An zwei Orten geändert. Zum Wählen klicken
+Synchronisierungsfehler
+Zum Wiederholen klicken
+{} Wörter   {} Zeichen
+Lokales Git aktuell
+Seitenleiste ein- oder ausblenden ({}\)
+Befehlspalette ({}P)
+Neue Notiz ({}N)
+Notizen durchsuchen ({}⇧F)
+Einstellungen ({},)
+Dateien
+Suchen
+Neuer Ordner
+Alle Ordner einklappen
+Dieser Ordner hat noch keine Notizen.
+Neue Notiz
+Vaults verwalten…
+Neue Notiz hier
+Neuer Ordner hier
+Umbenennen…
+Ordner löschen…
+Öffnen
+Löschen…
+Notizen durchsuchen…
+Keine Ergebnisse
+Keine Notiz geöffnet
+Neue Notiz erstellen ({}N)
+Zu einer Notiz gehen ({}O)
+Bearbeiten ({}E)
+Leseansicht ({}E)
+Titel
+Name einer Notiz eingeben…
+Keine passende Notiz
+↑↓ navigieren      ↵ öffnen      esc schließen
+„{}“ löschen?
+Der Ordner und sein GESAMTER Inhalt werden gelöscht, auch Dateien, die keine Notizen sind. Was nicht in Git ist, geht verloren.
+Die Notiz wird von der Festplatte gelöscht. War sie synchronisiert, kannst du sie aus dem Git-Verlauf wiederherstellen.
+Löschen
+Abbrechen
+In der Notiz suchen…
+Am Ziel existiert schon etwas mit diesem Namen
+Verschieben fehlgeschlagen: {}
+Ordner umbenennen
+Name
+OK
+Konflikte lösen
+Diese Notizen wurden an zwei Orten geändert. Abweichende Zeilen sind farbig.
+Dieser Computer
+Meine behalten
+Die von GitHub behalten
+Beide
+Anwenden und hochladen
+Später
+(gelöscht)
+Einstellungen — Notas
+Design
+Sprache
+Löschen
+Bearbeiten
++ Neues Design
+ohne Git
+lokales Git
+Entfernen
+Löscht keine Dateien
++ Vault erstellen
+Aktuellen Ordner öffnen
+Vault bearbeiten
+Neuer Vault
+Neu erstellen
+Markdown-Ordner öffnen
+Ordner wählen…
+Notizordner festlegen…
+Kein Ordner gewählt
+Standardmäßig im Datenordner von Notas
+Ist er nicht leer, wird darin ein Ordner mit dem Vault-Namen angelegt.
+Git verwenden (Verlauf)
+Zu GitHub hochladen
+user/repo oder URL
+Speichern
+Erstellen
+Design bearbeiten
+Neues Design
+Dunkles Design
+Hintergrund
+Seitenleiste
+Hervorhebung
+Auswahl
+Text
+Gedämpfter Text
+Überschrift 1
+Überschrift 2
+Überschrift 3
+Links
+Tags
+Gefahr
+Datei
+Tabs
+Ansicht
+Einstellungen
+Notiz öffnen…
+Aktuelle Notiz umbenennen
+Aktuelle Notiz löschen…
+Aktuellen schließen
+Nächster
+Vorheriger
+In der Notiz
+Zurück zum Bearbeiten
+Leseansicht
+In allen Notizen
+Dateiexplorer
+Seitenleiste ein- oder ausblenden
+Jetzt synchronisieren
+Zu {} wechseln
+Erstellen oder öffnen…
+Verwalten
+Ordner im System anzeigen
+Neues erstellen…
+Einstellungen öffnen
+Keine Ergebnisse
+kürzlich verwendet
+Synchronisiere…
+Aktualisiere…
+die Notizen haben sich erneut geändert; bitte nochmal prüfen
+Push fehlgeschlagen: {}
+Klonen fehlgeschlagen: {}
+der Ordner ist schon mit {} verknüpft; erstelle einen anderen Vault
+das Repository hat kein Remote (git remote add origin …)
+Pull fehlgeschlagen (Konflikt oder offline): {}
+Commit fehlgeschlagen (user.name / user.email?): {}
+Git konnte nicht ausgeführt werden ({}); ist es installiert und im PATH?
+unbekannter Fehler
+Zeitüberschreitung
+Unbenannt
+Symbol und Farbe…
+Symbole
+Für neue Notizen
+Farbe
+Designfarbe verwenden
+Kein Symbol
+Schließen
+SVG-Symbole importieren
+Importierte Symbole: {}
+Keine gültige SVG: {}
+Willkommen bei Notas
+Wähle dein Aussehen. Alles lässt sich später in den Einstellungen ändern.
+Weiter
+Zurück
+Loslegen
+Überspringen
+Deine Notizen
+Willkommen anzeigen

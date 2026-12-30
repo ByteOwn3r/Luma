@@ -1,0 +1,181 @@
+ara mateix
+fa {} s
+fa {} min
+fa {} h
+L’última pujada en segon pla ha fallat: {}
+No s’ha pogut obrir la nota: {}
+No s’ha pogut desar «{}»: {}
+No s’ha pogut crear la nota: {}
+Una nota oberta ha desaparegut del disc i s’ha tancat
+Tria la carpeta amb les teves notes
+Tria on desar el vault
+Posa un nom que no estigui repetit
+Repo no vàlid: fes servir usuari/repo o una URL https o ssh
+Tria la carpeta que vols obrir
+Aquesta carpeta ja és d’un altre vault
+No s’ha pogut crear la carpeta: {}
+El meu tema {}
+Enllaç de nota no vàlid
+Eliminat
+No s’ha pogut eliminar: {}
+Nom no vàlid
+Ja existeix una nota amb aquest nom
+No s’ha pogut canviar el nom: {}
+Sense git
+Aquest vault no fa servir git
+Sense sincronitzar
+Clic per sincronitzar ara
+Parlant amb git…
+Sincronitzat {}
+Conflicte en {} nota(es): resoldre
+S’ha canviat en dos llocs. Clic per triar
+Error de sincronització
+Clic per tornar-ho a provar
+{} paraules   {} caràcters
+Git local al dia
+Mostra o amaga el tauler lateral ({}\)
+Paleta d’ordres ({}P)
+Nota nova ({}N)
+Cerca a les notes ({}⇧F)
+Configuració ({},)
+Fitxers
+Cerca
+Carpeta nova
+Replega totes les carpetes
+Aquesta carpeta encara no té notes.
+Nota nova
+Gestiona els vaults…
+Nota nova aquí
+Carpeta nova aquí
+Canvia el nom…
+Elimina la carpeta…
+Obre
+Elimina…
+Cerca a les notes…
+Sense resultats
+No hi ha cap nota oberta
+Crea una nota nova ({}N)
+Ves a una nota ({}O)
+Edita ({}E)
+Vista de lectura ({}E)
+Títol
+Escriu el nom d’una nota…
+Cap nota coincideix
+↑↓ per navegar      ↵ per obrir      esc per tancar
+Vols eliminar «{}»?
+S’esborrarà la carpeta amb TOT el contingut, també els fitxers que no són notes. El que no sigui a git es perd.
+La nota s’esborrarà del disc. Si ja estava sincronitzada, la podràs recuperar de l’historial de git.
+Elimina
+Cancel·la
+Cerca a la nota…
+Ja existeix alguna cosa amb aquest nom a la destinació
+No s’ha pogut moure: {}
+Canvia el nom de la carpeta
+Nom
+Accepta
+Resol conflictes
+Aquestes notes s’han canviat en dos llocs. Les línies diferents van en color.
+Aquest equip
+Em quedo la meva
+Em quedo la de GitHub
+Totes dues
+Aplica i puja
+Més tard
+(esborrada)
+Configuració — Notas
+Tema
+Idioma
+Esborra
+Edita
++ Crea un tema nou
+sense git
+git local
+Treu
+No esborra els fitxers
++ Crea un vault
+Obre la carpeta actual
+Edita el vault
+Vault nou
+Crea’n un de nou
+Obre una carpeta amb Markdown
+Tria la carpeta…
+Ubica la carpeta de notes…
+Cap carpeta triada
+Per defecte, dins la carpeta de dades de Notas
+Si no és buida, es crearà a dins una carpeta amb el nom del vault.
+Fes servir git (historial)
+Puja a GitHub
+usuari/repo o URL
+Desa
+Crea
+Edita el tema
+Tema nou
+Tema fosc
+Fons
+Barra lateral
+Ressaltat
+Selecció
+Text
+Text tènue
+Títol 1
+Títol 2
+Títol 3
+Enllaços
+Etiquetes
+Perill
+Fitxer
+Pestanyes
+Visualització
+Preferències
+Obre una nota…
+Canvia el nom de la nota actual
+Elimina la nota actual…
+Tanca l’actual
+Següent
+Anterior
+A la nota
+Torna a l’edició
+Vista de lectura
+A totes les notes
+Explorador de fitxers
+Mostra o amaga el tauler lateral
+Sincronitza ara
+Canvia a {}
+Crea o obre…
+Gestiona
+Mostra la carpeta al sistema
+Crea’n un de nou…
+Obre la configuració
+Sense resultats
+usat fa poc
+Sincronitzant…
+Actualitzant…
+les notes han tornat a canviar; revisa-ho de nou
+ha fallat el push: {}
+No s’ha pogut clonar: {}
+la carpeta ja està lligada a {}; crea un altre vault
+el repositori no té remot (git remote add origin …)
+ha fallat el pull (conflicte o sense connexió): {}
+ha fallat el commit (user.name / user.email?): {}
+no s’ha pogut executar git ({}); està instal·lat i al PATH?
+error desconegut
+s’ha esgotat el temps d’espera
+Sense títol
+Icona i color…
+Icones
+Per a les notes noves
+Color
+Usa el color del tema
+Sense icona
+Tanca
+Importa icones SVG
+Icones importades: {}
+No és un SVG vàlid: {}
+Benvingut a Notas
+Tria com la vols veure. Tot es pot canviar després a la Configuració.
+Següent
+Enrere
+Comença
+Omet
+Les teves notes
+Mostra la benvinguda
