@@ -1,5 +1,6 @@
 //! Markdown to HTML for the mobile reader, using the desktop Markdown parser.
 use pulldown_cmark::{html, CowStr, Event, LinkType, Options, Parser, Tag};
+use std::borrow::Cow;
 
 fn note_url(target: &str) -> String {
     let mut out = String::from("luma-note:");
@@ -22,7 +23,13 @@ pub fn render(source: &str) -> String {
         | Options::ENABLE_YAML_STYLE_METADATA_BLOCKS
         | Options::ENABLE_FOOTNOTES;
     let mut metadata = false;
-    let events = Parser::new_ext(source, options).filter_map(|event| {
+    // The parser expects whitespace after a task marker, including at EOF.
+    let input = if source.ends_with('\n') {
+        Cow::Borrowed(source)
+    } else {
+        Cow::Owned(format!("{source}\n"))
+    };
+    let events = Parser::new_ext(&input, options).into_offset_iter().filter_map(|(event, range)| {
         if matches!(&event, Event::Start(Tag::MetadataBlock(_))) {
             metadata = true;
             return None;
@@ -35,6 +42,12 @@ pub fn render(source: &str) -> String {
             return None;
         }
         Some(match event {
+            Event::TaskListMarker(checked) => {
+                let offset = input.get(range.clone())?.find('[')? + range.start;
+                Event::Html(CowStr::from(format!(
+                    "<a class=\"task-toggle\" role=\"checkbox\" aria-checked=\"{checked}\" href=\"luma-task:{offset}\"><span class=\"task-box\" aria-hidden=\"true\"></span></a>"
+                )))
+            }
             // Match the desktop reader's visible single line breaks.
             Event::SoftBreak => Event::HardBreak,
             // Display raw HTML as text in the note.
@@ -61,6 +74,21 @@ pub fn render(source: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn task_controls_keep_original_byte_offsets() {
+        let source = "- [ ] Primera ñ\n  - [x] Segunda\n- [ ]";
+        let html = render(source);
+        for (offset, _) in source.match_indices('[') {
+            assert!(
+                html.contains(&format!("href=\"luma-task:{offset}\"")),
+                "{html}"
+            );
+        }
+        assert!(html.contains("aria-checked=\"true\""));
+        assert!(html.contains("aria-checked=\"false\""));
+    }
+
     #[test]
     fn renders_blocks_and_line_breaks() {
         let html = render("# Title\n\nOne\nTwo\n\n- [x] Done\n\n> Quote\n\n```\ncode\n```");

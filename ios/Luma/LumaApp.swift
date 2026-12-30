@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct LumaApp: App {
@@ -32,6 +33,7 @@ struct Note: Identifiable, Hashable {
 @MainActor
 final class NoteStore: ObservableObject {
     @Published private(set) var notes: [Note] = []
+    @Published private(set) var pinned: Set<String> = []
     @Published var error: String?
     @Published private(set) var syncing = false
     @Published var syncMessage: String?
@@ -54,7 +56,8 @@ final class NoteStore: ObservableObject {
         }
     }
 
-    func sync() async {
+    func sync(automatic: Bool = false) async {
+        if automatic && !(UserDefaults.standard.object(forKey: "automaticSync") as? Bool ?? true) { return }
         guard !syncing, !remoteURL.isEmpty else { return }
         syncing = true
         defer { syncing = false }
@@ -76,6 +79,8 @@ final class NoteStore: ObservableObject {
     }
 
     func reload() {
+        let contents = (try? String(contentsOf: pinFile, encoding: .utf8)) ?? ""
+        pinned = Set(contents.split(separator: "\n").map(String.init))
         guard let enumerator = FileManager.default.enumerator(
             at: root, includingPropertiesForKeys: [.isRegularFileKey],
             options: [.skipsHiddenFiles]
@@ -84,6 +89,31 @@ final class NoteStore: ObservableObject {
         notes = files.filter { $0.pathExtension.lowercased() == "md" }
             .map { Note(url: $0) }
             .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+    }
+
+    private var pinFile: URL {
+        root.appendingPathComponent(".notes", isDirectory: true).appendingPathComponent("pinned.txt")
+    }
+
+    private func relativePath(_ note: Note) -> String {
+        String(note.url.path.dropFirst(root.path.count + 1))
+    }
+
+    func isPinned(_ note: Note) -> Bool { pinned.contains(relativePath(note)) }
+
+    private func savePins(_ next: Set<String>) {
+        do {
+            try FileManager.default.createDirectory(at: pinFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(next.sorted().joined(separator: "\n").utf8).write(to: pinFile, options: .atomic)
+            pinned = next
+        } catch { self.error = error.localizedDescription }
+    }
+
+    func togglePin(_ note: Note) {
+        var next = pinned
+        let path = relativePath(note)
+        if next.contains(path) { next.remove(path) } else { next.insert(path) }
+        savePins(next)
     }
 
     func resolveLink(_ target: String) -> Note? {
@@ -125,22 +155,35 @@ final class NoteStore: ObservableObject {
         catch { self.error = error.localizedDescription }
     }
 
-    func rename(_ note: Note, to name: String) {
+    @discardableResult
+    func rename(_ note: Note, to name: String) -> Note? {
         let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty, title != ".", title != "..",
               title.rangeOfCharacter(from: CharacterSet(charactersIn: "/:\\").union(.controlCharacters)) == nil
-        else { error = "Enter a valid note name."; return }
+        else { error = "Enter a valid note name."; return nil }
         let url = note.url.deletingLastPathComponent().appendingPathComponent(title).appendingPathExtension("md")
-        if url == note.url { return }
+        if url == note.url { return note }
         do {
             try FileManager.default.moveItem(at: note.url, to: url)
+            if isPinned(note) {
+                var next = pinned
+                next.remove(relativePath(note))
+                next.insert(relativePath(Note(url: url)))
+                savePins(next)
+            }
             reload()
-        } catch { self.error = error.localizedDescription }
+            return Note(url: url)
+        } catch { self.error = error.localizedDescription; return nil }
     }
 
     func delete(_ note: Note) {
         do {
             try FileManager.default.removeItem(at: note.url)
+            if isPinned(note) {
+                var next = pinned
+                next.remove(relativePath(note))
+                savePins(next)
+            }
             reload()
         } catch { self.error = error.localizedDescription }
     }
@@ -158,11 +201,16 @@ struct NoteListView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     private var results: [Note] {
-        guard !query.isEmpty else { return vault.notes }
-        return vault.notes.compactMap { note -> (Note, Int32)? in
+        let matches: [Note]
+        if query.isEmpty {
+            matches = vault.notes
+        } else {
+            matches = vault.notes.compactMap { note -> (Note, Int32)? in
             let score = luma_search_score(query, note.title)
             return score < 0 ? nil : (note, score)
-        }.sorted { $0.1 > $1.1 }.map { $0.0 }
+            }.sorted { $0.1 > $1.1 }.map { $0.0 }
+        }
+        return matches.filter { vault.isPinned($0) } + matches.filter { !vault.isPinned($0) }
     }
 
     private func createNote() {
@@ -175,7 +223,13 @@ struct NoteListView: View {
         NavigationStack(path: $path) {
             List(results) { note in
                 NavigationLink(value: note) {
-                    Label(note.title, systemImage: "doc.text")
+                    HStack {
+                        Label(note.title, systemImage: "doc.text")
+                        Spacer()
+                        if vault.isPinned(note) {
+                            Image(systemName: "pin.fill").foregroundStyle(themes.current.accent)
+                        }
+                    }
                 }
                 .listRowBackground(themes.current.surface)
                 .foregroundStyle(themes.current.text)
@@ -189,8 +243,17 @@ struct NoteListView: View {
                         renaming = note
                     } label: { Label("Rename", systemImage: "pencil") }
                     .tint(themes.current.renameColor)
+                    Button { vault.togglePin(note) } label: {
+                        Label(vault.isPinned(note) ? "Unpin" : "Pin", systemImage: "pin")
+                    }
+                    .tint(themes.current.accent)
                 }
                 .contextMenu {
+                    Button {
+                        vault.togglePin(note)
+                    } label: {
+                        Label(vault.isPinned(note) ? "Unpin" : "Pin", systemImage: "pin")
+                    }
                     Button("Rename") {
                         newName = note.title
                         renaming = note
@@ -234,16 +297,16 @@ struct NoteListView: View {
             }
             .onChange(of: path) { _, value in
                 if value.isEmpty && !showSettings {
-                    Task { await vault.sync() }
+                    Task { await vault.sync(automatic: true) }
                 }
             }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active && path.isEmpty && !showSettings {
-                    Task { await vault.sync() }
+                    Task { await vault.sync(automatic: true) }
                 }
             }
             .task {
-                if path.isEmpty { await vault.sync() }
+                if path.isEmpty { await vault.sync(automatic: true) }
             }
             .alert("Rename note", isPresented: Binding(
                 get: { renaming != nil },
@@ -278,18 +341,44 @@ struct NoteEditor: View {
     let note: Note
     @State private var text = ""
     @State private var loaded = false
-    @State private var preview = false
+    @State private var preview = UserDefaults.standard.bool(forKey: "openInReader")
     @State private var linkedNote: Note?
+    @State private var renamedNote: Note?
+    @State private var titleDraft = ""
+    @FocusState private var titleFocused: Bool
     @Environment(\.openURL) private var openURL
     @ScaledMetric(relativeTo: .body) private var readerFontSize = 17.0
+    @AppStorage("readerFontScale") private var readerFontScale = 1.0
+    @State private var selection = NSRange(location: 0, length: 0)
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize = 33.0
+
+    private var currentNote: Note { renamedNote ?? note }
+
+    private func commitTitle() {
+        guard titleDraft.trimmingCharacters(in: .whitespacesAndNewlines) != currentNote.title else { return }
+        if let updated = vault.rename(currentNote, to: titleDraft) {
+            renamedNote = updated
+        }
+        titleDraft = currentNote.title
+    }
+
+    private func toggleTask(at offset: Int) {
+        if let updated = MarkdownReader.toggledTask(in: text, at: offset) {
+            text = updated
+        }
+    }
 
     var body: some View {
         Group {
             if preview {
-                MarkdownReader(source: text, theme: themes.current,
-                               baseURL: note.url.deletingLastPathComponent(),
-                               fontSize: readerFontSize) { url in
-                    if url.scheme == "luma-note" {
+                MarkdownReader(source: text, title: currentNote.title, theme: themes.current,
+                               baseURL: currentNote.url.deletingLastPathComponent(),
+                               fontSize: readerFontSize * readerFontScale) { url in
+                    if url.scheme == "luma-task" {
+                        if let offset = Int(url.absoluteString.dropFirst("luma-task:".count)) {
+                            toggleTask(at: offset)
+                        }
+                    } else if url.scheme == "luma-note" {
                         let target = String(url.absoluteString.dropFirst("luma-note:".count))
                             .removingPercentEncoding ?? ""
                         if let found = vault.resolveLink(target) { linkedNote = found }
@@ -302,32 +391,49 @@ struct NoteEditor: View {
                     }
                 }
             } else {
-                TextEditor(text: $text)
-                    .scrollContentBackground(.hidden)
-                    .foregroundStyle(themes.current.text)
-                    .font(.system(.body, design: .monospaced))
-                    .padding(.horizontal, 12)
+                VStack(alignment: .leading, spacing: 12) {
+                    TextField("Title", text: $titleDraft)
+                        .font(.system(size: titleSize, weight: .bold))
+                        .foregroundStyle(themes.current.color(6))
+                        .focused($titleFocused)
+                        .submitLabel(.done)
+                        .onSubmit { titleFocused = false; commitTitle() }
+                        .padding(.horizontal, 20)
+                        .padding(.top, 20)
+                    MarkdownInput(text: $text, selection: $selection, theme: themes.current)
+                        .padding(.horizontal, 12)
+                }
             }
         }
         .background(themes.current.background)
         .navigationDestination(item: $linkedNote) { NoteEditor(note: $0) }
-        .navigationTitle(note.title)
+        .navigationTitle(currentNote.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            Button {
-                preview.toggle()
-            } label: {
-                Label(preview ? "Edit" : "Reader", systemImage: preview ? "pencil" : "book")
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                MarkdownFormattingBar(text: $text, selection: $selection) {
+                    preview = false
+                }
+                Button {
+                    preview.toggle()
+                } label: {
+                    Label(preview ? "Edit" : "Reader", systemImage: preview ? "pencil" : "book")
+                }
             }
         }
         .onAppear {
             if !loaded {
                 text = vault.read(note)
+                titleDraft = note.title
                 loaded = true
             }
         }
+        .onChange(of: titleFocused) { _, focused in
+            if !focused && loaded { commitTitle() }
+        }
+        .onDisappear { if loaded { commitTitle() } }
         .onChange(of: text) { _, value in
-            if loaded { vault.save(value, note: note) }
+            if loaded { vault.save(value, note: currentNote) }
         }
     }
 }
@@ -338,6 +444,9 @@ struct LumaSettingsView: View {
     @EnvironmentObject private var themes: ThemeStore
     @Environment(\.dismiss) private var dismiss
     @State private var destination: Destination?
+    @AppStorage("openInReader") private var openInReader = false
+    @AppStorage("readerFontScale") private var readerFontScale = 1.0
+    @AppStorage("automaticSync") private var automaticSync = true
 
     private enum Destination: String, Identifiable {
         case themes, git
@@ -355,8 +464,14 @@ struct LumaSettingsView: View {
                             Label("Themes", systemImage: "paintpalette")
                         }
                     }
+                    Toggle("Open notes in reader", isOn: $openInReader)
+                    VStack(alignment: .leading) {
+                        Text("Reader text size")
+                        Slider(value: $readerFontScale, in: 0.8...1.5, step: 0.05)
+                    }
                 }
                 Section("Synchronization") {
+                    Toggle("Automatic sync", isOn: $automaticSync)
                     Button { destination = .git } label: {
                         Label("Git settings", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
                     }
@@ -431,5 +546,109 @@ struct GitSettingsView: View {
             .onAppear { url = vault.remoteURL; token = vault.token }
         }
         .interactiveDismissDisabled(vault.syncing)
+    }
+}
+
+/// Markdown commands operate on the current text selection.
+struct MarkdownFormattingBar: View {
+    @Binding var text: String
+    @Binding var selection: NSRange
+    var onFormat: () -> Void
+
+    private var validSelection: NSRange {
+        let count = (text as NSString).length
+        let start = min(max(0, selection.location), count)
+        return NSRange(location: start, length: min(max(0, selection.length), count - start))
+    }
+
+    private func wrap(_ marker: String) {
+        onFormat()
+        let range = validSelection
+        let original = text as NSString
+        let selected = original.substring(with: range)
+        let length = (marker as NSString).length
+        let replacement = marker + selected + marker
+        text = original.replacingCharacters(in: range, with: replacement)
+        selection = NSRange(location: range.location + length, length: range.length)
+    }
+
+    private func prefixLine(_ prefix: String) {
+        onFormat()
+        let original = text as NSString
+        let range = validSelection
+        let line = original.lineRange(for: NSRange(location: range.location, length: 0))
+        let beginning = original.substring(with: line) as NSString
+        let prefixLength = (prefix as NSString).length
+        if beginning.hasPrefix(prefix) {
+            text = original.replacingCharacters(in: NSRange(location: line.location, length: prefixLength), with: "")
+            selection = NSRange(location: max(line.location, range.location - prefixLength), length: 0)
+        } else {
+            text = original.replacingCharacters(in: NSRange(location: line.location, length: 0), with: prefix)
+            selection = NSRange(location: range.location + prefixLength, length: range.length)
+        }
+    }
+
+    var body: some View {
+        Menu {
+            Button { wrap("**") } label: { Label("Bold", systemImage: "bold") }
+            Button { wrap("*") } label: { Label("Italic", systemImage: "italic") }
+            Button { wrap("`") } label: {
+                Label("Inline code", systemImage: "chevron.left.forwardslash.chevron.right")
+            }
+            Divider()
+            Button { prefixLine("# ") } label: { Label("Heading", systemImage: "number") }
+            Button { prefixLine("- ") } label: { Label("Bullet list", systemImage: "list.bullet") }
+            Button { prefixLine("- [ ] ") } label: { Label("Task", systemImage: "checklist") }
+        } label: {
+            Label("Format", systemImage: "textformat")
+        }
+    }
+}
+
+/// Keeps the insertion point available to the formatting buttons on iOS 17.
+struct MarkdownInput: UIViewRepresentable {
+    @Binding var text: String
+    @Binding var selection: NSRange
+    let theme: LumaTheme
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UITextView {
+        let view = UITextView()
+        view.backgroundColor = .clear
+        view.font = .monospacedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize, weight: .regular)
+        view.adjustsFontForContentSizeCategory = true
+        view.text = text
+        view.delegate = context.coordinator
+        return view
+    }
+
+    func updateUIView(_ view: UITextView, context: Context) {
+        context.coordinator.parent = self
+        context.coordinator.updating = true
+        defer { context.coordinator.updating = false }
+        view.textColor = UIColor(theme.text)
+        if view.text != text { view.text = text }
+        let count = (view.text as NSString).length
+        let start = min(max(0, selection.location), count)
+        let range = NSRange(location: start, length: min(max(0, selection.length), count - start))
+        if view.selectedRange != range { view.selectedRange = range }
+    }
+
+    final class Coordinator: NSObject, UITextViewDelegate {
+        var parent: MarkdownInput
+        var updating = false
+        init(_ parent: MarkdownInput) { self.parent = parent }
+
+        func textViewDidChange(_ textView: UITextView) {
+            guard !updating else { return }
+            parent.text = textView.text
+            parent.selection = textView.selectedRange
+        }
+
+        func textViewDidChangeSelection(_ textView: UITextView) {
+            guard !updating else { return }
+            parent.selection = textView.selectedRange
+        }
     }
 }
