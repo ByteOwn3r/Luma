@@ -1,32 +1,29 @@
-# Builds the app for macOS, Windows and Linux on GitHub runners.
-# Run it by hand (Actions → build → Run workflow) and download the binary under "Artifacts".
 name: build
 on:
   workflow_dispatch:
   push:
     tags: ["v*"]
+
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-latest
-            artifact: notes-macos
-            path: target/release/notes
-          - os: windows-latest
-            artifact: notes-windows
-            path: target/release/notes.exe
-          - os: ubuntu-latest
-            artifact: notes-linux
-            path: target/release/notes
-    runs-on: ${{ matrix.os }}
+  ios-simulator:
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build --release --locked
+      - name: Install Rust simulator target
+        run: |
+          case "$(uname -m)" in
+            arm64) rustup target add aarch64-apple-ios-sim ;;
+            x86_64) rustup target add x86_64-apple-ios ;;
+            *) exit 1 ;;
+          esac
+      - name: Build iOS simulator app
+        run: |
+          xcodebuild -project ios/Luma.xcodeproj -scheme Luma \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath target/xcode-derived CODE_SIGNING_ALLOWED=NO ARCHS="$(uname -m)" build
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact }}
-          path: ${{ matrix.path }}
+          name: luma-ios-simulator
+          path: target/xcode-derived/Build/Products/Debug-iphonesimulator/Luma.app

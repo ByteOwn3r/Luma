@@ -1,6 +1,5 @@
-//! Shared editing and search logic for desktop and mobile clients.
+//! Rust support for the Luma iOS client.
 
-pub mod editing;
 pub mod fuzzy;
 
 mod ios_ffi;
