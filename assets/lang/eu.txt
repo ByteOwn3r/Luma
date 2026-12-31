@@ -179,3 +179,37 @@ Hasi
 Saltatu
 Zure oharrak
 Ikusi ongietorria
+Ireki oharrak irakurtzeko moduan
+Idazteko zabalera
+Itxura
+Osatu zerrendak eta kontrol laukiak
+Itxi oharra
+Berretsi aldatutako oharrak ixtean
+Berretsi oharrak ezabatu aurretik
+Kopiatu
+Sorkuntza
+Etzana
+Kodea
+Kendu oharraren finkapena
+Editorea
+Interfazearen eskala
+Finkatu oharra
+Zabalera finkoko letra
+Orokorra
+Lerroartea
+Oharra aldatu da. Itxi eta gorde?
+Aldaketa
+Erakutsi beti fitxen lasterbideak
+Erakutsi formatu barra
+Erakutsi lerro zenbakiak
+Lodia
+Ezkutatu hitz eta karaktere kopurua
+Ordenatu oharrak
+Alboko panela trinkoa
+Itsatsi
+Fitxa trinkoak
+Gogoratu saioa abiatzean
+Marratua
+Editorearen tamaina
+Irakurgailuaren tamaina
+Gordailuak

@@ -371,10 +371,12 @@ struct Cx {
     color: Color32,
     strike_all: bool,
     no_wrap: bool,
+    scale: f32,
+    spacing: f32,
 }
 
-pub fn show(ui: &mut Ui, blocks: &[Block]) -> Option<Action> {
-    let mut cx = Cx { action: None, salt: 0, color: fg1(), strike_all: false, no_wrap: false };
+pub fn show(ui: &mut Ui, blocks: &[Block], scale: f32, spacing: f32) -> Option<Action> {
+    let mut cx = Cx { action: None, salt: 0, color: fg1(), strike_all: false, no_wrap: false, scale, spacing };
     ui.spacing_mut().item_spacing.y = 0.0; // we control the gaps ourselves
     blocks_ui(ui, blocks, &mut cx, 12.0);
     cx.action
@@ -433,7 +435,7 @@ fn blocks_ui(ui: &mut Ui, blocks: &[Block], cx: &mut Cx, gap: f32) {
 }
 
 fn list_ui(ui: &mut Ui, ordered: Option<u64>, items: &[Item], cx: &mut Cx) {
-    let line_h = BODY * LINE;
+    let line_h = BODY * LINE * cx.scale * cx.spacing;
     let mut n = ordered.unwrap_or(1);
     for it in items {
         ui.horizontal_top(|ui| {
@@ -541,7 +543,11 @@ fn text_block(ui: &mut Ui, spans: &[Span], size: f32, color: Color32, bold_all: 
         return;
     }
     let width = if cx.no_wrap { f32::INFINITY } else { ui.available_width() };
-    let (job, ranges) = build_job(spans, size, color, bold_all, cx.strike_all, width);
+    let (mut job, ranges) = build_job(spans, size, color, bold_all, cx.strike_all, width);
+    for section in &mut job.sections {
+        section.format.font_id.size *= cx.scale;
+        if let Some(h) = section.format.line_height.as_mut() { *h *= cx.scale * cx.spacing; }
+    }
     let galley = ui.fonts_mut(|f| f.layout_job(job));
     let (rect, resp) = ui.allocate_exact_size(galley.size(), Sense::click());
     ui.painter().galley(rect.min, galley.clone(), color);

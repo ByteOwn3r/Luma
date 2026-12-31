@@ -179,3 +179,37 @@ Comezar
 Omitir
 As túas notas
 Ver a benvida
+Abrir notas en modo lector
+Largura de escritura
+Aparencia
+Completar listas e caixas
+Pechar nota
+Confirmar ao pechar notas modificadas
+Confirmar antes de eliminar notas
+Copiar
+Creación
+Cursiva
+Código
+Desafixar nota
+Editor
+Escala da interface
+Fixar nota
+Fonte monoespazada
+Xeral
+Interliñado
+A nota modificouse. Pechar e gardar?
+Modificación
+Mostrar sempre os atallos de lapelas
+Mostrar barra de formato
+Mostrar números de liña
+Negra
+Agochar o contador de palabras e caracteres
+Ordenar notas
+Panel lateral compacto
+Pegar
+Lapelas compactas
+Lembrar a sesión ao abrir
+Riscar
+Tamaño do editor
+Tamaño do lector
+Bóvedas

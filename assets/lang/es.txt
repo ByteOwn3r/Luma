@@ -179,3 +179,37 @@ Empezar
 Saltar
 Tus notas
 Ver la bienvenida
+Abrir notas en modo lector
+Ancho de escritura
+Apariencia
+Autocompletar listas y checkboxes
+Cerrar nota
+Confirmar al cerrar notas con cambios pendientes
+Confirmar antes de eliminar notas
+Copiar
+Creación
+Cursiva
+Código
+Desfijar nota
+Editor
+Escala de interfaz
+Fijar nota
+Fuente monoespaciada
+General
+Interlineado
+La nota se ha modificado. ¿Cerrar y guardar?
+Modificación
+Mostrar atajos de pestañas siempre
+Mostrar barra de formato
+Mostrar números de línea
+Negrita
+Ocultar contador de palabras y caracteres
+Ordenar notas
+Panel lateral compacto
+Pegar
+Pestañas compactas
+Recordar sesión al abrir
+Tachado
+Tamaño del editor
+Tamaño del lector
+Vaults

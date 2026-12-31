@@ -179,3 +179,37 @@ Comença
 Omet
 Les teves notes
 Mostra la benvinguda
+Obrir notes en mode lector
+Amplada d’escriptura
+Aparença
+Completar llistes i caselles
+Tancar nota
+Confirmar en tancar notes modificades
+Confirmar abans d’eliminar notes
+Copiar
+Creació
+Cursiva
+Codi
+Desfixar nota
+Editor
+Escala de la interfície
+Fixar nota
+Font monoespaiada
+General
+Interlineat
+La nota s’ha modificat. Tancar i desar?
+Modificació
+Mostrar sempre les dreceres de pestanyes
+Mostrar la barra de format
+Mostrar números de línia
+Negreta
+Amagar el recompte de paraules i caràcters
+Ordenar notes
+Barra lateral compacta
+Enganxar
+Pestanyes compactes
+Recordar la sessió en iniciar
+Ratllat
+Mida de l’editor
+Mida del lector
+Dipòsits

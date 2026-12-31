@@ -179,3 +179,37 @@ Get started
 Skip
 Your notes
 Show welcome screen
+Open notes in reader mode
+Writing width
+Appearance
+Autocomplete lists and checkboxes
+Close note
+Confirm when closing modified notes
+Confirm before deleting notes
+Copy
+Creation
+Italic
+Code
+Unpin note
+Editor
+Interface scale
+Pin note
+Monospace font
+General
+Line spacing
+The note has been modified. Close and save?
+Modification
+Always show tab shortcuts
+Show formatting bar
+Show line numbers
+Bold
+Hide word and character count
+Sort notes
+Compact sidebar
+Paste
+Compact tabs
+Remember session on startup
+Strikethrough
+Editor size
+Reader size
+Vaults

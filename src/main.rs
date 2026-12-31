@@ -31,13 +31,13 @@ fn main() -> eframe::Result {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([w.max(560.0), h.max(360.0)])
             .with_min_inner_size([560.0, 360.0])
-            .with_title("Notas")
+            .with_title("Luma")
             .with_app_id("notes")
             .with_icon(icon::app_icon(256, icon::MARGIN)),
         ..Default::default()
     };
     eframe::run_native(
-        "Notas",
+        "Luma",
         options,
         Box::new(move |cc| Ok(Box::new(app::App::new(cc, started)))),
     )

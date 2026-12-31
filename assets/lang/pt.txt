@@ -179,3 +179,37 @@ Começar
 Saltar
 As tuas notas
 Ver as boas-vindas
+Abrir notas no modo de leitura
+Largura de escrita
+Aparência
+Completar listas e caixas de seleção
+Fechar nota
+Confirmar ao fechar notas alteradas
+Confirmar antes de eliminar notas
+Copiar
+Criação
+Itálico
+Código
+Desafixar nota
+Editor
+Escala da interface
+Fixar nota
+Fonte monoespaçada
+Geral
+Espaçamento entre linhas
+A nota foi alterada. Fechar e guardar?
+Modificação
+Mostrar sempre atalhos das abas
+Mostrar barra de formatação
+Mostrar números de linha
+Negrito
+Ocultar contagem de palavras e caracteres
+Ordenar notas
+Barra lateral compacta
+Colar
+Abas compactas
+Lembrar sessão ao iniciar
+Rasurado
+Tamanho do editor
+Tamanho do leitor
+Cofres

@@ -12,6 +12,30 @@ pub(super) fn settings_id() -> egui::ViewportId {
     egui::ViewportId::from_hash_of("ajustes")
 }
 
+/// I/O slider: left is off, right is on.
+fn toggle_switch(ui: &mut Ui, value: &mut bool, label: &str) -> egui::Response {
+    let (rect, mut response) = ui.allocate_exact_size(vec2(ui.available_width(), 28.0), Sense::click());
+    let track = Rect::from_center_size(pos2(rect.right() - 23.0, rect.center().y), vec2(46.0, 22.0));
+    if response.clicked() {
+        *value = !*value;
+        response.mark_changed();
+    }
+    ui.painter().text(pos2(rect.left(), rect.center().y), Align2::LEFT_CENTER, label, FontId::proportional(14.0), fg1());
+    // The knob covers I when off and O when on.
+    let enabled = *value;
+    let progress = ui.ctx().animate_bool_with_time(response.id.with("slide"), enabled, 0.18);
+    let track_color = mix(bg3(), green(), progress);
+    ui.painter().rect_filled(track, 11.0, track_color);
+    let knob = pos2(track.left() + 11.0 + 24.0 * progress, track.center().y);
+    ui.painter().circle_filled(knob, 8.5, Color32::BLACK);
+    for (x, label) in [(track.left() + 11.0, "I"), (track.right() - 11.0, "O")] {
+        ui.painter().text(pos2(x, track.center().y), Align2::CENTER_CENTER, label,
+            FontId::new(10.0, theme::bold()), Color32::BLACK);
+    }
+    if response.hovered() { ui.ctx().set_cursor_icon(CursorIcon::PointingHand); }
+    response
+}
+
 fn dim(ctx: &Context, id: &str, order: Order) {
     ctx.layer_painter(egui::LayerId::new(order, Id::new(id)))
         .rect_filled(ctx.content_rect(), 0.0, Color32::from_black_alpha(110));
@@ -49,6 +73,10 @@ fn swatches(ui: &mut Ui, p: &theme::Palette) {
     }
 }
 
+pub(super) fn mix_tab_color(a: Color32, b: Color32, t: f32) -> Color32 {
+    mix(a, b, t)
+}
+
 fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
     let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
@@ -69,7 +97,7 @@ impl App {
             return;
         }
         let builder = egui::ViewportBuilder::default()
-            .with_title(tr("Ajustes — Notas"))
+            .with_title(format!("{} — Luma", tr("Ajustes")))
             .with_inner_size(SETTINGS_SIZE)
             .with_min_inner_size(SETTINGS_SIZE)
             .with_max_inner_size(SETTINGS_SIZE)
@@ -89,53 +117,86 @@ impl App {
                 if popup_open {
                     ui.disable();
                 }
-                // tabs across the top: icon over label
                 let tabs = [
+                    (SettingsTab::General, Icon::Settings, tr("General")),
                     (SettingsTab::Editor, Icon::Pencil, tr("Editor")),
                     (SettingsTab::Theme, Icon::Brush, tr("Tema")),
-                    (SettingsTab::Vaults, Icon::Safe, "Vaults"),
+                    (SettingsTab::Vaults, Icon::Safe, tr("Vaults")),
                     (SettingsTab::Language, Icon::Flag, tr("Idioma")),
                     (SettingsTab::Icons, Icon::Shapes, tr("Iconos")),
                 ];
-                let width = 110.0;
-                ui.horizontal(|ui| {
-                    ui.add_space((ui.available_width() - width * tabs.len() as f32 - 18.0) / 2.0);
-                    ui.spacing_mut().item_spacing.x = 6.0;
-                    for (tab, icon, name) in tabs {
-                        let (rect, resp) = ui.allocate_exact_size(vec2(width, 52.0), Sense::click());
-                        let active = st.tab == tab;
-                        if active || resp.hovered() {
-                            ui.painter().rect_filled(rect, 8.0, if active { bg2() } else { bg1() });
-                        }
-                        let color = if active { fg0() } else { fg3() };
-                        let at = Rect::from_center_size(pos2(rect.center().x, rect.top() + 18.0), vec2(20.0, 20.0));
-                        icons::paint(ui.painter(), at, icon, color);
-                        let pos = pos2(rect.center().x, rect.bottom() - 11.0);
-                        ui.painter().text(pos, Align2::CENTER_CENTER, name, FontId::proportional(12.5), color);
-                        if resp.clicked() {
-                            st.tab = tab;
-                        }
-                    }
-                });
-                ui.add_space(6.0);
-                ui.separator();
-                ui.add_space(6.0);
                 ui.horizontal_top(|ui| {
-                    ui.add_space(30.0);
                     ui.vertical(|ui| {
-                        ui.set_width(580.0);
+                        ui.set_width(150.0);
+                        ui.spacing_mut().item_spacing.y = 4.0;
+                        for (tab, icon, name) in tabs {
+                            let (rect, resp) = ui.allocate_exact_size(vec2(150.0, 34.0), Sense::click());
+                            let active = st.tab == tab;
+                            let selected = ui.ctx().animate_bool_with_time(resp.id.with("selected"), active, 0.16);
+                            let hover = ui.ctx().animate_bool_with_time(resp.id.with("hover"), resp.hovered(), 0.12);
+                            let fill = mix(mix(bg0(), bg1(), hover), bg2(), selected);
+                            ui.painter().rect_filled(rect, 7.0, fill);
+                            let color = if active { fg0() } else { fg3() };
+                            let at = Rect::from_center_size(pos2(rect.left() + 17.0, rect.center().y), vec2(17.0, 17.0));
+                            icons::paint(ui.painter(), at, icon, color);
+                            ui.painter().text(pos2(rect.left() + 34.0, rect.center().y), Align2::LEFT_CENTER, name, FontId::proportional(14.0), color);
+                            if resp.clicked() { st.tab = tab; }
+                        }
+                    });
+                    ui.separator();
+                    ui.vertical(|ui| {
+                        ui.set_width(ui.available_width());
                         match st.tab {
-                            SettingsTab::Editor => {
-                                heading(ui, tr("Editor"));
-                                ui.set_min_height(LIST_H);
+                            SettingsTab::Editor | SettingsTab::General => {
+                                let mut p = self.prefs.clone();
                                 let mut reader = self.open_reader;
-                                if ui.checkbox(&mut reader, tr("Abrir notas en modo lector")).changed() {
-                                    acts.push(Act::SetOpenReader(reader));
-                                }
                                 let mut hide = self.hide_counts;
-                                if ui.checkbox(&mut hide, tr("Ocultar contador de palabras y caracteres")).changed() {
-                                    acts.push(Act::SetHideCounts(hide));
-                                }
+                                egui::ScrollArea::vertical().id_salt(st.tab as u8).max_height(LIST_H + 36.0).show(ui, |ui| {
+                                    if st.tab == SettingsTab::Editor {
+                                        heading(ui, tr("Editor"));
+                                        ui.add(egui::Slider::new(&mut p.editor_size, 10.0..=32.0).text(tr("Tamaño del editor")));
+                                        toggle_switch(ui, &mut p.monospace, tr("Fuente monoespaciada"));
+                                        ui.add(egui::Slider::new(&mut p.line_spacing, 1.0..=2.5).text(tr("Interlineado")));
+                                        ui.add(egui::Slider::new(&mut p.column_width, 300.0..=1200.0).text(tr("Ancho de escritura")));
+                                        toggle_switch(ui, &mut p.line_numbers, tr("Mostrar números de línea"));
+                                        toggle_switch(ui, &mut p.autocomplete, tr("Autocompletar listas y checkboxes"));
+                                        toggle_switch(ui, &mut p.format_bar, tr("Mostrar barra de formato"));
+                                        ui.separator();
+                                        ui.add(egui::Slider::new(&mut p.reader_size, 10.0..=32.0).text(tr("Tamaño del lector")));
+                                        toggle_switch(ui, &mut reader, tr("Abrir notas en modo lector"));
+                                        toggle_switch(ui, &mut hide, tr("Ocultar contador de palabras y caracteres"));
+                                    } else {
+                                        heading(ui, tr("General"));
+                                        toggle_switch(ui, &mut p.restore_session, tr("Recordar sesión al abrir"));
+                                        toggle_switch(ui, &mut p.confirm_close, tr("Confirmar al cerrar notas con cambios pendientes"));
+                                        toggle_switch(ui, &mut p.confirm_delete, tr("Confirmar antes de eliminar notas"));
+                                        ui.horizontal(|ui| {
+                                            ui.label(tr("Ordenar notas"));
+                                            egui::ComboBox::from_id_salt("sort_notes").selected_text([tr("Nombre"), tr("Modificación"), tr("Creación")][usize::from(p.sort_order.min(2))])
+                                                .show_ui(ui, |ui| {
+                                                    for (i, label) in [tr("Nombre"), tr("Modificación"), tr("Creación")].into_iter().enumerate() {
+                                                        ui.selectable_value(&mut p.sort_order, i as u8, label);
+                                                    }
+                                                });
+                                        });
+                                        ui.separator();
+                                        heading(ui, tr("Apariencia"));
+                                        let scale_id = Id::new("ui_scale_draft");
+                                        let mut scale = ui.data(|d| d.get_temp::<f32>(scale_id)).unwrap_or(p.ui_scale);
+                                        let slider = ui.add(egui::Slider::new(&mut scale, 0.8..=1.5).step_by(0.05).text(tr("Escala de interfaz")));
+                                        if slider.dragged() { ui.data_mut(|d| d.insert_temp(scale_id, scale)); }
+                                        if slider.drag_stopped() || (slider.changed() && !slider.dragged()) {
+                                            p.ui_scale = scale;
+                                            ui.data_mut(|d| d.remove::<f32>(scale_id));
+                                        }
+                                        toggle_switch(ui, &mut p.compact_tabs, tr("Pestañas compactas"));
+                                        toggle_switch(ui, &mut p.compact_sidebar, tr("Panel lateral compacto"));
+                                        toggle_switch(ui, &mut p.always_shortcuts, tr("Mostrar atajos de pestañas siempre"));
+                                    }
+                                });
+                                if p != self.prefs { acts.push(Act::SetPreferences(p)); }
+                                if reader != self.open_reader { acts.push(Act::SetOpenReader(reader)); }
+                                if hide != self.hide_counts { acts.push(Act::SetHideCounts(hide)); }
                             }
                             SettingsTab::Theme => self.tab_theme(ui, acts),
                             SettingsTab::Vaults => self.tab_vaults(ui, acts),
@@ -217,7 +278,7 @@ impl App {
     }
 
     fn tab_vaults(&self, ui: &mut Ui, acts: &mut Vec<Act>) {
-        heading(ui, "Vaults");
+        heading(ui, tr("Vaults"));
         egui::ScrollArea::vertical().id_salt("vaults").max_height(LIST_H).auto_shrink([false, false]).show(ui, |ui| {
             for (i, v) in self.vaults.iter().enumerate() {
                 ui.horizontal(|ui| {
@@ -288,9 +349,9 @@ impl App {
                 ui.label(RichText::new(tr("Si no está vacía, se creará dentro una carpeta con el nombre del vault.")).size(12.0).color(fg4()));
             }
             ui.add_space(8.0);
-            ui.checkbox(&mut form.git, tr("Usar git (historial)"));
+            toggle_switch(ui, &mut form.git, tr("Usar git (historial)"));
             if form.git {
-                ui.checkbox(&mut form.push, tr("Subir a GitHub"));
+                toggle_switch(ui, &mut form.push, tr("Subir a GitHub"));
                 if form.push {
                     ui.add(egui::TextEdit::singleline(&mut form.remote).hint_text(tr("usuario/repo o URL")).desired_width(f32::INFINITY));
                 }
@@ -332,7 +393,7 @@ fn theme_dialog(ctx: &Context, form: &mut ThemeForm, acts: &mut Vec<Act>) {
         heading(ui, if form.editing { tr("Editar tema") } else { tr("Nuevo tema") });
         ui.add(egui::TextEdit::singleline(&mut form.theme.name).hint_text(tr("Nombre")).desired_width(f32::INFINITY));
         ui.add_space(6.0);
-        let mut changed = ui.checkbox(&mut form.theme.dark, tr("Tema oscuro")).changed();
+        let mut changed = toggle_switch(ui, &mut form.theme.dark, tr("Tema oscuro")).changed();
         ui.add_space(6.0);
         let p = &mut form.theme.pal;
         egui::Grid::new("theme_colors").num_columns(4).spacing([10.0, 8.0]).show(ui, |ui| {

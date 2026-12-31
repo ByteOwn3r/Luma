@@ -37,14 +37,21 @@ pub(super) fn bubble(ctx: &Context, id: &str, anchor: Option<egui::Pos2>, add: i
         && ctx.input(|i| i.pointer.primary_pressed() && i.pointer.interact_pos().is_some_and(|p| !rect.contains(p)))
 }
 
+fn menu_hover(ui: &Ui, rect: Rect, response: &egui::Response, danger: bool, enabled: bool) -> f32 {
+    let hover = ui.ctx().animate_bool_with_time(response.id.with("menu_hover"), enabled && response.hovered(), 0.14);
+    if hover > 0.0 {
+        let target = if danger { settings::mix_tab_color(bg0(), red(), 0.18) } else { bg1() };
+        ui.painter().rect_filled(rect, 6.0, settings::mix_tab_color(bg0(), target, hover));
+    }
+    if enabled && response.hovered() { ui.ctx().set_cursor_icon(CursorIcon::PointingHand); }
+    hover
+}
+
 /// Context menu row: icon, label and hover highlight.
 pub(super) fn menu_item(ui: &mut Ui, icon: Icon, label: &str, danger: bool) -> bool {
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width().max(200.0), 30.0), Sense::click());
     let color = if danger { red() } else { fg1() };
-    if resp.hovered() {
-        ui.painter().rect_filled(rect, 6.0, if danger { red().gamma_multiply(0.18) } else { bg1() });
-        ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
-    }
+    menu_hover(ui, rect, &resp, danger, true);
     let at = Rect::from_center_size(pos2(rect.left() + 17.0, rect.center().y), vec2(15.0, 15.0));
     icons::paint(ui.painter(), at, icon, if danger { red() } else { fg3() });
     ui.painter().text(pos2(rect.left() + 34.0, rect.center().y), Align2::LEFT_CENTER, label, FontId::proportional(13.5), color);
@@ -95,11 +102,8 @@ pub(super) fn editor_menu(ui: &mut Ui, has_selection: bool) -> Option<EditorActi
             ("strike", STRIKE, tr("Tachado"), "~~"),
         ] {
             let (rect, resp) = ui.allocate_exact_size(vec2(WIDTH / 4.0, 32.0), Sense::click());
-            if resp.hovered() {
-                ui.painter().rect_filled(rect.shrink2(vec2(2.0, 0.0)), 6.0, bg1());
-                ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
-            }
-            svg(ui, name, source, rect.center(), if resp.hovered() { fg0() } else { fg2() });
+            let hover = menu_hover(ui, rect.shrink2(vec2(2.0, 0.0)), &resp, false, true);
+            svg(ui, name, source, rect.center(), settings::mix_tab_color(fg2(), fg0(), hover));
             if resp.on_hover_text(help).clicked() {
                 action = Some(EditorAction::Format(marker));
             }
@@ -116,10 +120,7 @@ pub(super) fn editor_menu(ui: &mut Ui, has_selection: bool) -> Option<EditorActi
     ] {
         let sense = if enabled { Sense::click() } else { Sense::hover() };
         let (rect, resp) = ui.allocate_exact_size(vec2(WIDTH, 30.0), sense);
-        if enabled && resp.hovered() {
-            ui.painter().rect_filled(rect, 6.0, bg1());
-            ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
-        }
+        menu_hover(ui, rect, &resp, false, enabled);
         let (text, dim) = if enabled { (fg1(), fg3()) } else { (bg3(), bg3()) };
         svg(ui, name, source, pos2(rect.left() + 17.0, rect.center().y), dim);
         let at = pos2(rect.left() + 34.0, rect.center().y);

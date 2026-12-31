@@ -8,7 +8,7 @@ use crate::marks::{self, Mark, Marks};
 use crate::md_highlight;
 use crate::md_render::{self, Action as MdAction};
 use crate::paths;
-use crate::state::State;
+use crate::state::{Preferences, State};
 use crate::sync::{Choice, Conflict, GitSync, Status};
 use crate::theme::{self, *};
 use crate::background;
@@ -44,7 +44,6 @@ mod settings;
 const RIBBON_W: f32 = 44.0;
 const TAB_H: f32 = 36.0;
 const ROW_H: f32 = 26.0;
-const COL_MAX: f32 = 740.0;
 const AUTOSAVE: Duration = Duration::from_millis(900);
 
 fn cmd_key() -> &'static str {
@@ -141,12 +140,13 @@ struct Form {
 
 #[derive(Clone, Copy, PartialEq, Default)]
 enum SettingsTab {
-    #[default]
     Theme,
     Vaults,
     Language,
     Icons,
     Editor,
+    #[default]
+    General,
 }
 
 struct ThemeForm {
@@ -211,6 +211,7 @@ struct Tab {
     text: String,
     read: bool,
     dirty: bool,
+    modified: bool,
     last_edit: Instant,
     title: String,
     words: usize,
@@ -227,6 +228,7 @@ impl Tab {
             text,
             read,
             dirty: false,
+            modified: false,
             last_edit: Instant::now(),
             title,
             words: 0,
@@ -250,6 +252,8 @@ enum Panel {
 }
 
 enum Act {
+    SetPreferences(Preferences),
+    FinishClose(bool),
     SetOpenReader(bool),
     SetHideCounts(bool),
     TogglePin(PathBuf),
@@ -269,8 +273,8 @@ enum Act {
     CollapseAll,
     OpenSwitcher,
     AskDelete(PathBuf),
-    DeleteConfirmed(PathBuf),
     CancelDelete,
+    DeleteConfirmed(PathBuf),
     SyncNow,
     Rename(u64, String),
     OpenSettings,
@@ -337,7 +341,6 @@ pub struct App {
     expanded: HashSet<PathBuf>,
     switcher: Option<Switcher>,
     search: Search,
-    confirm_delete: Option<PathBuf>,
     git: GitSync,
     typed: usize,
     sync_due: bool,
@@ -357,6 +360,8 @@ pub struct App {
     /// `Some(form)` while settings are open.
     settings: Option<Settings>,
     themes: Vec<theme::ThemeDef>,
+    prefs: Preferences,
+    pending_close: Option<u64>,
     pinned: HashSet<PathBuf>,
     open_reader: bool,
     hide_counts: bool,
@@ -364,6 +369,7 @@ pub struct App {
     default_mark: Mark,
     icon_cache: std::cell::RefCell<std::collections::HashMap<String, Option<egui::TextureHandle>>>,
     /// Note or folder whose icon is being chosen.
+    confirm_delete: Option<PathBuf>,
     picker: Option<PathBuf>,
     welcome: Option<usize>,
     /// Where the bubble points: the tree row of the item, refreshed every frame.
@@ -414,7 +420,6 @@ impl App {
             expanded: HashSet::new(),
             switcher: None,
             search: Search::default(),
-            confirm_delete: None,
             git,
             typed: 0,
             sync_due: false,
@@ -433,6 +438,8 @@ impl App {
             state_dirty: false,
             settings: None,
             themes,
+            prefs: state.prefs.clone(),
+            pending_close: None,
             pinned: state.pinned.iter().map(PathBuf::from).collect(),
             open_reader: state.open_reader,
             hide_counts: state.hide_counts,
@@ -442,6 +449,7 @@ impl App {
                 color: state.note_color.as_deref().and_then(marks::color_from_hex),
             },
             icon_cache: Default::default(),
+            confirm_delete: None,
             picker: None,
             welcome: (!state.welcomed).then_some(0),
             anchor: Default::default(),
@@ -455,7 +463,7 @@ impl App {
             current,
         };
         app.reload_marks();
-        for (rel, read) in state.tabs.iter() {
+        for (rel, read) in state.tabs.iter().filter(|_| state.prefs.restore_session) {
             let p = app.vault.root.join(rel);
             if p.is_file() {
                 app.open_path(&p);
@@ -646,6 +654,7 @@ impl App {
 
     fn persist_state(&mut self) {
         let st = State {
+            prefs: self.prefs.clone(),
             pinned: self.pinned.iter().map(|p| p.to_string_lossy().into_owned()).collect(),
             open_reader: self.open_reader,
             hide_counts: self.hide_counts,
@@ -1014,6 +1023,12 @@ impl App {
                     }
                 }
             }
+            Act::SetPreferences(p) => { self.prefs = p; self.state_dirty = true; }
+            Act::FinishClose(yes) => {
+                if let Some(id) = self.pending_close.take() {
+                    if yes { if let Some(i) = self.tabs.iter().position(|t| t.id == id) { self.close_tab(i); } }
+                }
+            }
             Act::SetOpenReader(v) => { self.open_reader = v; self.state_dirty = true; }
             Act::SetHideCounts(v) => { self.hide_counts = v; self.state_dirty = true; }
             Act::TogglePin(p) => {
@@ -1022,7 +1037,11 @@ impl App {
             }
             Act::OpenUrl(u) => open_url(&u),
             Act::NewNote(dir) => self.new_note(dir),
-            Act::CloseTab(i) => self.close_tab(i),
+            Act::CloseTab(i) => {
+                if self.prefs.confirm_close && self.tabs.get(i).is_some_and(|t| t.modified) {
+                    self.pending_close = self.tabs.get(i).map(|t| t.id);
+                } else { self.close_tab(i); }
+            }
             Act::Activate(i) => {
                 if i < self.tabs.len() {
                     self.active = i;
@@ -1069,7 +1088,10 @@ impl App {
             }
             Act::CollapseAll => self.expanded.clear(),
             Act::OpenSwitcher => self.switcher = Some(Switcher { query: String::new(), sel: 0, fresh: true }),
-            Act::AskDelete(p) => self.confirm_delete = Some(p),
+            Act::AskDelete(p) => {
+                if self.prefs.confirm_delete { self.confirm_delete = Some(p); }
+                else { self.apply(ctx, Act::DeleteConfirmed(p)); }
+            }
             Act::CancelDelete => self.confirm_delete = None,
             Act::DeleteConfirmed(p) => {
                 self.confirm_delete = None;
@@ -1085,7 +1107,6 @@ impl App {
                         self.marks.remove(&self.vault.rel_path(&p));
                         self.vault.rescan();
                         self.unsynced = true;
-                        self.toast(tr("Eliminado"));
                     }
                     Err(e) => self.toast(trf("No se pudo eliminar: {}", &[&e])),
                 }
@@ -1205,8 +1226,8 @@ impl App {
 
         // window title
         let title = match self.tabs.get(self.active) {
-            Some(t) => format!("{} — {}", stem(&t.path), self.current.name),
-            None => "Notas".to_owned(),
+            Some(t) => format!("{} — Luma", stem(&t.path)),
+            None => "Luma".to_owned(),
         };
         if title != self.last_title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
@@ -1226,6 +1247,8 @@ impl App {
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
+        let zoom = self.prefs.ui_scale.clamp(0.8, 1.5);
+        if (ctx.zoom_factor() - zoom).abs() > 0.001 { ctx.set_zoom_factor(zoom); }
         if !self.first_frame_logged {
             self.first_frame_logged = true;
             if paths::env("TIMING").is_some() {
@@ -1271,8 +1294,9 @@ impl eframe::App for App {
         } else {
             self.anchor.set(None);
             self.ui_ribbon(ctx, &mut acts);
-            if self.sidebar_open {
-                self.ui_sidebar(ctx, &mut acts);
+            let sidebar_progress = ctx.animate_bool_with_time(Id::new("sidebar_slide"), self.sidebar_open, 0.22);
+            if sidebar_progress > 0.001 {
+                self.ui_sidebar(ctx, &mut acts, sidebar_progress);
             }
             self.ui_tabs(ctx, &mut acts);
             egui::CentralPanel::default()
@@ -1309,10 +1333,11 @@ impl eframe::App for App {
 fn icon_button(ui: &mut Ui, icon: Icon, tip: &str, active: bool) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(30.0, 30.0), Sense::click());
     let hovered = resp.hovered();
-    if hovered || active {
-        ui.painter().rect_filled(rect, 6.0, if active { bg2() } else { bg1() });
-    }
-    let color = if active || hovered { fg0() } else { fg4() };
+    let hover = ui.ctx().animate_bool_with_time(resp.id.with("hover"), hovered, 0.14);
+    let selected = ui.ctx().animate_bool_with_time(resp.id.with("active"), active, 0.16);
+    let fill = settings::mix_tab_color(settings::mix_tab_color(bg0_h(), bg1(), hover), bg2(), selected);
+    ui.painter().rect_filled(rect, 6.0, fill);
+    let color = settings::mix_tab_color(fg4(), fg0(), hover.max(selected));
     icons::paint(ui.painter(), Rect::from_center_size(rect.center(), vec2(17.0, 17.0)), icon, color);
     if hovered {
         ui.ctx().set_cursor_icon(CursorIcon::PointingHand);
@@ -1370,7 +1395,7 @@ fn sync_label(status: &Status) -> (String, Color32, bool, String) {
 }
 
 /// Obsidian-like editing shortcuts. Returns true if it changed the text.
-fn editor_keys(ctx: &Context, id: Id, text: &mut String) -> bool {
+fn editor_keys(ctx: &Context, id: Id, text: &mut String, autocomplete: bool) -> bool {
     // If there is IME composition this frame (dead keys, CJK...), leave everything alone.
     if ctx.input(|i| i.events.iter().any(|e| matches!(e, Event::Ime(_)))) {
         return false;
@@ -1385,7 +1410,7 @@ fn editor_keys(ctx: &Context, id: Id, text: &mut String) -> bool {
             edit = Some(editing::wrap_selection(text, a, b, "**"));
         } else if i.consume_key(Modifiers::COMMAND, Key::I) {
             edit = Some(editing::wrap_selection(text, a, b, "*"));
-        } else if !i.modifiers.shift
+        } else if autocomplete && !i.modifiers.shift
             && !i.modifiers.command
             && !i.modifiers.alt
             && i.consume_key(Modifiers::NONE, Key::Enter)
@@ -1487,11 +1512,15 @@ impl App {
 
     // ---- side panel ---------------------------------------------------------------------
 
-    fn ui_sidebar(&mut self, ctx: &Context, acts: &mut Vec<Act>) {
-        let resp = egui::SidePanel::left("sidebar")
-            .default_width(self.sidebar_w)
-            .width_range(200.0..=520.0)
-            .resizable(true)
+    fn ui_sidebar(&mut self, ctx: &Context, acts: &mut Vec<Act>, progress: f32) {
+        let settled = progress >= 0.999;
+        let panel = egui::SidePanel::left("sidebar");
+        let panel = if settled {
+            panel.default_width(self.sidebar_w).width_range(200.0..=520.0).resizable(true)
+        } else {
+            panel.exact_width((self.sidebar_w * progress).max(1.0)).resizable(false)
+        };
+        let resp = panel
             .frame(Frame::new().fill(bg0_h()))
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
@@ -1513,7 +1542,7 @@ impl App {
                 }
             });
         let w = resp.response.rect.width();
-        if (w - self.sidebar_w).abs() > 1.0 {
+        if settled && (w - self.sidebar_w).abs() > 1.0 {
             self.sidebar_w = w;
             self.state_dirty = true;
         }
@@ -1598,9 +1627,22 @@ impl App {
 
     fn tree_ui(&self, ui: &mut Ui, nodes: &[Node], depth: usize, acts: &mut Vec<Act>) {
         let mut ordered: Vec<_> = nodes.iter().collect();
-        ordered.sort_by_key(|n| !self.pinned.contains(&n.path));
+        ordered.sort_by(|a, b| {
+            let pin = self.pinned.contains(&b.path).cmp(&self.pinned.contains(&a.path));
+            if !pin.is_eq() { return pin; }
+            let dir = b.dir.cmp(&a.dir);
+            if !dir.is_eq() { return dir; }
+            let date = |p: &Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
+            let order = match self.prefs.sort_order {
+                1 => date(&b.path).cmp(&date(&a.path)),
+                2 => std::fs::metadata(&b.path).and_then(|m| m.created()).ok().cmp(&std::fs::metadata(&a.path).and_then(|m| m.created()).ok()),
+                _ => std::cmp::Ordering::Equal,
+            };
+            order.then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+        });
         for n in ordered {
-            let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), ROW_H), Sense::click_and_drag());
+            let row_h = if self.prefs.compact_sidebar { 21.0 } else { ROW_H };
+            let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), row_h), Sense::click_and_drag());
             resp.dnd_set_drag_payload(n.path.clone());
             let target = if n.dir { Some(n.path.as_path()) } else { n.path.parent() };
             if let (Some(from), Some(to)) = (resp.dnd_release_payload::<PathBuf>(), target) {
@@ -1612,11 +1654,11 @@ impl App {
             let active = !n.dir && self.tabs.get(self.active).is_some_and(|t| t.path == n.path);
             let hovered = resp.hovered();
             let hl = rect.shrink2(vec2(6.0, 1.0));
-            if active {
-                ui.painter().rect_filled(hl, 5.0, bg2());
-            } else if hovered {
-                ui.painter().rect_filled(hl, 5.0, bg1());
-            }
+            let id = Id::new(("tree_hover", &n.path));
+            let hover = ui.ctx().animate_bool_with_time(id, hovered, 0.14);
+            let selected = ui.ctx().animate_bool_with_time(id.with("active"), active, 0.16);
+            let fill = settings::mix_tab_color(settings::mix_tab_color(bg0_h(), bg1(), hover), bg2(), selected);
+            ui.painter().rect_filled(hl, 5.0, fill);
             let p = ui.painter_at(rect);
             for d in 0..depth {
                 let gx = rect.left() + 18.0 + d as f32 * 16.0 + 6.0;
@@ -1768,11 +1810,15 @@ impl App {
     // ---- tabs ---------------------------------------------------------------------------
 
     fn ui_tabs(&mut self, ctx: &Context, acts: &mut Vec<Act>) {
+        let tab_h = if self.prefs.compact_tabs { 28.0 } else { TAB_H };
         egui::TopBottomPanel::top("tabs")
-            .exact_height(TAB_H)
+            .exact_height(tab_h)
             .show_separator_line(false)
             .frame(Frame::new().fill(bg0_h()))
             .show(ctx, |ui| {
+                let show_numbers = self.prefs.always_shortcuts || ui.input(|i| {
+                    if cfg!(target_os = "macos") { i.modifiers.mac_cmd } else { i.modifiers.ctrl }
+                });
                 let strip = ui.max_rect();
                 let n = self.tabs.len();
                 let plus_w = 34.0;
@@ -1781,18 +1827,17 @@ impl App {
                 let mut x = strip.left() + 8.0;
                 let radius = CornerRadius { nw: 8, ne: 8, sw: 0, se: 0 };
                 for (i, tab) in self.tabs.iter().enumerate() {
-                    let rect = Rect::from_min_size(pos2(x, strip.top() + 5.0), vec2(w - 2.0, TAB_H - 5.0));
+                    let rect = Rect::from_min_size(pos2(x, strip.top() + 5.0), vec2(w - 2.0, tab_h - 5.0));
                     x += w;
                     let active = i == self.active;
                     let resp = ui.interact(rect, Id::new(("tab", tab.id)), Sense::click());
                     let close = Rect::from_center_size(pos2(rect.right() - 16.0, rect.center().y), vec2(18.0, 18.0));
                     let close_resp = ui.interact(close, Id::new(("tabx", tab.id)), Sense::click());
                     let hovered = resp.hovered() || close_resp.hovered();
-                    if active {
-                        ui.painter().rect_filled(rect, radius, bg0());
-                    } else if hovered {
-                        ui.painter().rect_filled(rect, radius, bg1());
-                    }
+                    let selected = ctx.animate_bool_with_time(Id::new(("tab_selected", tab.id)), active, 0.16);
+                    let hover = ctx.animate_bool_with_time(Id::new(("tab_hover", tab.id)), hovered, 0.12);
+                    let fill = settings::mix_tab_color(bg0_h(), bg1(), hover);
+                    ui.painter().rect_filled(rect, radius, settings::mix_tab_color(fill, bg0(), selected));
                     let color = if active {
                         fg0()
                     } else if hovered {
@@ -1802,7 +1847,14 @@ impl App {
                     };
                     let mark = self.mark_of(&tab.path);
                     let icon_rect = Rect::from_center_size(pos2(rect.left() + 18.0, rect.center().y), vec2(13.0, 13.0));
-                    let shift = if self.paint_mark(ui.painter(), &mark.icon, icon_rect, mark.color.unwrap_or_else(fg3)) { 18.0 } else { 0.0 };
+                    let shift = if show_numbers && i < 9 {
+                        let badge = Rect::from_center_size(pos2(rect.left() + 18.0, rect.center().y), vec2(13.0, 13.0));
+                        ui.painter().rect_filled(badge, 3.0, bg2());
+                        ui.painter().text(badge.center(), Align2::CENTER_CENTER, (i + 1).to_string(), FontId::new(9.0, theme::bold()), fg1());
+                        18.0
+                    } else if self.paint_mark(ui.painter(), &mark.icon, icon_rect, mark.color.unwrap_or_else(fg3)) {
+                        18.0
+                    } else { 0.0 };
                     let color = if shift == 0.0 { mark.color.unwrap_or(color) } else { color };
                     let galley = ui.painter().layout_no_wrap(stem(&tab.path), FontId::proportional(13.0), color);
                     let clip = Rect::from_min_max(
@@ -1900,6 +1952,7 @@ impl App {
         }
 
         self.find_bar(ui, ctx, idx);
+        let prefs = self.prefs.clone();
         let App { tabs, vault, focus_title, select_title, focus_editor, typed, last_activity, find, complete, .. } = &mut *self;
         let tab = &mut tabs[idx];
 
@@ -1914,7 +1967,7 @@ impl App {
             .auto_shrink([false, false])
             .show_viewport(ui, |ui, viewport| {
                 let avail = ui.available_width();
-                let col_w = (avail - 48.0).clamp(260.0, COL_MAX);
+                let col_w = (avail - 48.0).clamp(260.0, prefs.column_width.clamp(300.0, 1200.0));
                 let side = ((avail - col_w) / 2.0).max(0.0);
                 ui.horizontal_top(|ui| {
                     ui.spacing_mut().item_spacing.x = 0.0;
@@ -1965,17 +2018,30 @@ impl App {
 
                         if !tab.read {
                             let eid = Id::new(("editor", tab_id));
+                            let mut action = None;
+                            if prefs.format_bar {
+                                ui.horizontal(|ui| {
+                                    for (label, marker) in [("B", "**"), ("I", "*"), ("</>", "`"), ("S̶", "~~")] {
+                                        if ui.button(label).clicked() { action = Some(bubble::EditorAction::Format(marker)); }
+                                    }
+                                });
+                            }
                             if *focus_editor {
                                 ctx.memory_mut(|m| m.request_focus(eid));
                                 *focus_editor = false;
                             }
                             let mut changed = false;
                             if ctx.memory(|m| m.has_focus(eid)) {
-                                changed |= extras::complete_keys(ctx, eid, &mut tab.text, complete);
-                                changed |= editor_keys(ctx, eid, &mut tab.text);
+                                if prefs.autocomplete { changed |= extras::complete_keys(ctx, eid, &mut tab.text, complete); }
+                                changed |= editor_keys(ctx, eid, &mut tab.text, prefs.autocomplete);
                             }
                             let mut layouter = |ui: &Ui, buf: &dyn egui::TextBuffer, wrap: f32| {
                                 let mut job = md_highlight::layout(buf.as_str(), wrap);
+                                for section in &mut job.sections {
+                                    section.format.font_id.size *= prefs.editor_size.clamp(10.0, 32.0) / BODY;
+                                    if prefs.monospace { section.format.font_id.family = egui::FontFamily::Monospace; }
+                                    if let Some(h) = section.format.line_height.as_mut() { *h *= prefs.editor_size.clamp(10.0, 32.0) / BODY * prefs.line_spacing.clamp(1.0, 2.5) / LINE; }
+                                }
                                 if let Some(f) = find.as_ref() {
                                     md_highlight::mark(&mut job, &f.marks(buf.as_str()));
                                 }
@@ -1992,6 +2058,15 @@ impl App {
                                 .min_size(vec2(col_w, min_h))
                                 .layouter(&mut layouter)
                                 .show(ui);
+                            if prefs.line_numbers {
+                                let mut index = 0;
+                                for (line, content) in tab.text.split('\n').enumerate() {
+                                    let cursor = egui::text::CCursor::new(index);
+                                    let y = out.galley_pos.y + out.galley.pos_from_cursor(cursor).top();
+                                    ui.painter().text(pos2(out.galley_pos.x - 8.0, y), Align2::RIGHT_TOP, (line + 1).to_string(), FontId::monospace(11.0), fg4());
+                                    index += content.chars().count() + 1;
+                                }
+                            }
                             // egui moves the cursor on right click too: inside the selection, keep it
                             let right_click = out.response.contains_pointer()
                                 && ui.input(|i| i.pointer.secondary_down() || i.pointer.secondary_released());
@@ -2004,8 +2079,9 @@ impl App {
                                 }
                             }
                             let has_selection = out.state.cursor.char_range().is_some_and(|r| !r.is_empty());
-                            let mut action = None;
-                            out.response.context_menu(|ui| action = bubble::editor_menu(ui, has_selection));
+                            out.response.context_menu(|ui| {
+                                if let Some(choice) = bubble::editor_menu(ui, has_selection) { action = Some(choice); }
+                            });
                             if let Some(action) = action {
                                 ctx.memory_mut(|m| m.request_focus(eid));
                                 if let Some(mut st) = TextEditState::load(ctx, eid) {
@@ -2045,9 +2121,10 @@ impl App {
                             if let Some(f) = find.as_mut() {
                                 extras::jump_to_match(ui, ctx, eid, &out, &tab.text, f);
                             }
-                            changed |= extras::complete_popup(ctx, eid, &out, &mut tab.text, vault, complete);
+                            if prefs.autocomplete { changed |= extras::complete_popup(ctx, eid, &out, &mut tab.text, vault, complete); }
                             if changed {
                                 tab.dirty = true;
+                                tab.modified = true;
                                 tab.last_edit = Instant::now();
                                 tab.parsed = None;
                                 tab.recount();
@@ -2068,7 +2145,7 @@ impl App {
                                 tab.parsed = Some((h, md_render::parse(&tab.text)));
                             }
                             if let Some((_, blocks)) = &tab.parsed {
-                                md_action = md_render::show(ui, blocks);
+                                md_action = md_render::show(ui, blocks, prefs.reader_size.clamp(10.0, 32.0) / BODY, prefs.line_spacing.clamp(1.0, 2.5) / LINE);
                             }
                         }
                         ui.add_space(90.0);
@@ -2089,6 +2166,7 @@ impl App {
         if let Some(MdAction::Toggle(at)) = md_action {
             if extras::toggle_task(&mut tab.text, at) {
                 tab.dirty = true;
+                tab.modified = true;
                 tab.last_edit = Instant::now();
                 tab.parsed = None;
                 tab.recount();
@@ -2106,9 +2184,19 @@ impl App {
     // ---- overlays ----------------------------------------------------------------------
 
     fn ui_overlays(&mut self, ctx: &Context, acts: &mut Vec<Act>) {
+        self.ui_confirm_delete(ctx, acts);
         self.ui_switcher(ctx, acts);
         self.ui_palette(ctx, acts);
-        self.ui_confirm_delete(ctx, acts);
+        if self.pending_close.is_some() {
+            egui::Window::new(tr("Cerrar nota")).collapsible(false).resizable(false)
+                .anchor(Align2::CENTER_CENTER, vec2(0.0, 0.0)).show(ctx, |ui| {
+                    ui.label(tr("La nota se ha modificado. ¿Cerrar y guardar?"));
+                    ui.horizontal(|ui| {
+                        if ui.button(tr("Cerrar")).clicked() { acts.push(Act::FinishClose(true)); }
+                        if ui.button(tr("Cancelar")).clicked() { acts.push(Act::FinishClose(false)); }
+                    });
+                });
+        }
         self.ui_name_dialog(ctx, acts);
         self.ui_picker(ctx, acts);
         self.ui_conflicts(ctx, acts);
@@ -2305,6 +2393,31 @@ impl App {
         }
     }
 
+
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn non_empty_folder_gets_a_subfolder() {
+        let base = std::env::temp_dir().join(format!("notes-vd-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).unwrap();
+        assert_eq!(new_vault_dir(Some(&base), "Clase"), base);
+        std::fs::write(base.join("x.txt"), "x").unwrap();
+        assert_eq!(new_vault_dir(Some(&base), "Clase"), base.join("Clase"));
+        std::fs::create_dir_all(base.join("Clase")).unwrap();
+        std::fs::write(base.join("Clase/a.md"), "a").unwrap();
+        assert_eq!(new_vault_dir(Some(&base), "Clase"), base.join("Clase 2"));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+
+}
+
+impl App {
     fn ui_confirm_delete(&mut self, ctx: &Context, acts: &mut Vec<Act>) {
         let Some(p) = self.confirm_delete.clone() else { return };
         let outside = bubble::bubble(ctx, "confirm_delete", self.anchor.get(), |ui| {
@@ -2331,24 +2444,5 @@ impl App {
         if outside || ctx.input(|i| i.key_pressed(Key::Escape)) {
             acts.push(Act::CancelDelete);
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn non_empty_folder_gets_a_subfolder() {
-        let base = std::env::temp_dir().join(format!("notes-vd-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&base);
-        std::fs::create_dir_all(&base).unwrap();
-        assert_eq!(new_vault_dir(Some(&base), "Clase"), base);
-        std::fs::write(base.join("x.txt"), "x").unwrap();
-        assert_eq!(new_vault_dir(Some(&base), "Clase"), base.join("Clase"));
-        std::fs::create_dir_all(base.join("Clase")).unwrap();
-        std::fs::write(base.join("Clase/a.md"), "a").unwrap();
-        assert_eq!(new_vault_dir(Some(&base), "Clase"), base.join("Clase 2"));
-        let _ = std::fs::remove_dir_all(&base);
     }
 }

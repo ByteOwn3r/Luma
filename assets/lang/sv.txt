@@ -179,3 +179,37 @@ Kom igång
 Hoppa över
 Dina anteckningar
 Visa välkomstskärmen
+Öppna anteckningar i läsläge
+Skrivbredd
+Utseende
+Komplettera listor och kryssrutor
+Stäng anteckning
+Bekräfta när ändrade anteckningar stängs
+Bekräfta innan anteckningar raderas
+Kopiera
+Skapad
+Kursiv
+Kod
+Lossa anteckning
+Redigerare
+Gränssnittsskala
+Fäst anteckning
+Monospace-typsnitt
+Allmänt
+Radavstånd
+Anteckningen har ändrats. Stäng och spara?
+Ändring
+Visa alltid flikgenvägar
+Visa formateringsfält
+Visa radnummer
+Fet
+Dölj ord- och teckenräkning
+Sortera anteckningar
+Kompakt sidopanel
+Klistra in
+Kompakta flikar
+Kom ihåg sessionen vid start
+Genomstruken
+Redigerarstorlek
+Läsarstorlek
+Valv

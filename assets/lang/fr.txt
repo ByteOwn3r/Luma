@@ -179,3 +179,37 @@ Commencer
 Passer
 Vos notes
 Voir l’écran d’accueil
+Ouvrir les notes en mode lecture
+Largeur de rédaction
+Apparence
+Compléter les listes et cases à cocher
+Fermer la note
+Confirmer la fermeture des notes modifiées
+Confirmer avant de supprimer des notes
+Copier
+Création
+Italique
+Code
+Désépingler la note
+Éditeur
+Échelle de l’interface
+Épingler la note
+Police monospace
+Général
+Interligne
+La note a été modifiée. Fermer et enregistrer ?
+Modification
+Toujours afficher les raccourcis des onglets
+Afficher la barre de formatage
+Afficher les numéros de ligne
+Gras
+Masquer le compteur de mots et caractères
+Trier les notes
+Barre latérale compacte
+Coller
+Onglets compacts
+Mémoriser la session au démarrage
+Barré
+Taille de l’éditeur
+Taille du lecteur
+Coffres

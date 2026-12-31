@@ -83,7 +83,7 @@ Anwenden und hochladen
 Später
 (gelöscht)
 Einstellungen — Notas
-Design
+Thema
 Sprache
 Löschen
 Bearbeiten
@@ -179,3 +179,37 @@ Loslegen
 Überspringen
 Deine Notizen
 Willkommen anzeigen
+Notizen im Lesemodus öffnen
+Schreibbreite
+Darstellung
+Listen und Kontrollkästchen vervollständigen
+Notiz schließen
+Schließen geänderter Notizen bestätigen
+Vor dem Löschen von Notizen bestätigen
+Kopieren
+Erstellung
+Kursiv
+Code
+Notiz lösen
+Editor
+Oberflächenskalierung
+Notiz anheften
+Nichtproportionale Schrift
+Allgemein
+Zeilenabstand
+Die Notiz wurde geändert. Schließen und speichern?
+Änderung
+Tab-Tastenkürzel immer anzeigen
+Formatierungsleiste anzeigen
+Zeilennummern anzeigen
+Fett
+Wort- und Zeichenzähler ausblenden
+Notizen sortieren
+Kompakte Seitenleiste
+Einfügen
+Kompakte Tabs
+Sitzung beim Start wiederherstellen
+Durchgestrichen
+Editorgröße
+Lesergröße
+Tresore

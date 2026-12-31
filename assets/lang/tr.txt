@@ -179,3 +179,37 @@ Başla
 Atla
 Notların
 Karşılama ekranını göster
+Notları okuma modunda aç
+Yazma genişliği
+Görünüm
+Listeleri ve onay kutularını otomatik tamamla
+Notu kapat
+Değiştirilen notları kapatırken onay iste
+Notları silmeden önce onay iste
+Kopyala
+Oluşturma
+İtalik
+Kod
+Notun sabitlemesini kaldır
+Düzenleyici
+Arayüz ölçeği
+Notu sabitle
+Eş aralıklı yazı tipi
+Genel
+Satır aralığı
+Not değiştirildi. Kapatılıp kaydedilsin mi?
+Değişiklik
+Sekme kısayollarını her zaman göster
+Biçimlendirme çubuğunu göster
+Satır numaralarını göster
+Kalın
+Sözcük ve karakter sayısını gizle
+Notları sırala
+Kompakt yan panel
+Yapıştır
+Kompakt sekmeler
+Başlangıçta oturumu hatırla
+Üstü çizili
+Düzenleyici boyutu
+Okuyucu boyutu
+Kasalar

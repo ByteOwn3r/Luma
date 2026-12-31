@@ -179,3 +179,37 @@ Aan de slag
 Overslaan
 Je notities
 Welkomstscherm tonen
+Notities in leesmodus openen
+Schrijfbreedte
+Uiterlijk
+Lijsten en selectievakjes aanvullen
+Notitie sluiten
+Sluiten van gewijzigde notities bevestigen
+Bevestigen voor verwijderen van notities
+Kopiëren
+Aanmaak
+Cursief
+Code
+Notitie losmaken
+Editor
+Interfacevergroting
+Notitie vastzetten
+Monospace-lettertype
+Algemeen
+Regelafstand
+De notitie is gewijzigd. Sluiten en opslaan?
+Wijziging
+Tab-sneltoetsen altijd tonen
+Opmaakbalk tonen
+Regelnummers tonen
+Vet
+Woord- en tekentelling verbergen
+Notities sorteren
+Compacte zijbalk
+Plakken
+Compacte tabbladen
+Sessie onthouden bij opstarten
+Doorhalen
+Editorgrootte
+Lezergrootte
+Kluisen

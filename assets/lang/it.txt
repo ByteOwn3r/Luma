@@ -179,3 +179,37 @@ Inizia
 Salta
 Le tue note
 Mostra il benvenuto
+Apri le note in modalità lettura
+Larghezza di scrittura
+Aspetto
+Completa elenchi e caselle
+Chiudi nota
+Conferma la chiusura delle note modificate
+Conferma prima di eliminare le note
+Copia
+Creazione
+Corsivo
+Codice
+Sblocca nota
+Editor
+Scala dell’interfaccia
+Fissa nota
+Carattere monospaziato
+Generale
+Interlinea
+La nota è stata modificata. Chiudere e salvare?
+Modifica
+Mostra sempre le scorciatoie delle schede
+Mostra barra di formattazione
+Mostra numeri di riga
+Grassetto
+Nascondi conteggio di parole e caratteri
+Ordina note
+Barra laterale compatta
+Incolla
+Schede compatte
+Ricorda la sessione all’avvio
+Barrato
+Dimensione editor
+Dimensione lettore
+Caveau

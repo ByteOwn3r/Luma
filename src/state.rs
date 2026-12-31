@@ -3,8 +3,47 @@
 use crate::paths;
 use std::path::PathBuf;
 
+// Preferences are stored with the session state. Unknown keys are ignored.
+macro_rules! preferences {
+    ($($name:ident: $ty:ty = $default:expr),* $(,)?) => {
+        #[derive(Clone, PartialEq)]
+        pub struct Preferences { $(pub $name: $ty,)* }
+        impl Default for Preferences {
+            fn default() -> Self { Self { $($name: $default,)* } }
+        }
+        impl Preferences {
+            fn load_field(&mut self, key: &str, value: &str) {
+                match key { $(stringify!($name) => { if let Ok(v) = value.parse::<$ty>() { self.$name = v; } },)* _ => {} }
+            }
+            fn write_fields(&self, out: &mut String) {
+                $(out.push_str(&format!("pref.{}={}\n", stringify!($name), self.$name));)*
+            }
+        }
+    };
+}
+
+preferences! {
+    editor_size: f32 = 16.0,
+    reader_size: f32 = 16.0,
+    line_spacing: f32 = 1.65,
+    column_width: f32 = 740.0,
+    monospace: bool = false,
+    line_numbers: bool = false,
+    autocomplete: bool = true,
+    format_bar: bool = false,
+    ui_scale: f32 = 1.0,
+    compact_tabs: bool = false,
+    compact_sidebar: bool = false,
+    always_shortcuts: bool = false,
+    confirm_close: bool = false,
+    confirm_delete: bool = true,
+    restore_session: bool = true,
+    sort_order: u8 = 0,
+}
+
 #[derive(Default, Clone)]
 pub struct State {
+    pub prefs: Preferences,
     pub pinned: Vec<String>,
     pub open_reader: bool,
     pub hide_counts: bool,
@@ -39,6 +78,7 @@ impl State {
         };
         for line in text.lines() {
             let Some((k, v)) = line.split_once('=') else { continue };
+            if let Some(key) = k.strip_prefix("pref.") { st.prefs.load_field(key, v); continue; }
             match k {
                 "pin" => st.pinned.push(v.to_owned()),
                 "open_reader" => st.open_reader = v == "1",
@@ -80,6 +120,7 @@ impl State {
             let _ = std::fs::create_dir_all(dir);
         }
         let mut out = String::new();
+        self.prefs.write_fields(&mut out);
         for p in &self.pinned { out.push_str(&format!("pin={p}\n")); }
         out.push_str(&format!("open_reader={}\nhide_counts={}\n", self.open_reader as u8, self.hide_counts as u8));
         if let Some(t) = &self.theme {

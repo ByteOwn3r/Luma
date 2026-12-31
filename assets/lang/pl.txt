@@ -179,3 +179,37 @@ Rozpocznij
 Pomiń
 Twoje notatki
 Pokaż ekran powitalny
+Otwieraj notatki w trybie czytania
+Szerokość pisania
+Wygląd
+Uzupełniaj listy i pola wyboru
+Zamknij notatkę
+Potwierdzaj zamykanie zmienionych notatek
+Potwierdzaj usuwanie notatek
+Kopiuj
+Utworzenie
+Kursywa
+Kod
+Odepnij notatkę
+Edytor
+Skala interfejsu
+Przypnij notatkę
+Czcionka o stałej szerokości
+Ogólne
+Interlinia
+Notatka została zmieniona. Zamknąć i zapisać?
+Modyfikacja
+Zawsze pokazuj skróty kart
+Pokaż pasek formatowania
+Pokaż numery wierszy
+Pogrubienie
+Ukryj liczbę słów i znaków
+Sortuj notatki
+Zwarty panel boczny
+Wklej
+Zwarte karty
+Zapamiętaj sesję przy uruchomieniu
+Przekreślenie
+Rozmiar edytora
+Rozmiar czytnika
+Skarbce
